@@ -274,10 +274,12 @@ html.lang-arriving .pf main, html.lang-arriving .pf footer { opacity: 0; }
   list-style: none; margin: 0; display: flex; gap: clamp(1rem, 2vw, 1.75rem);
   padding: 0 var(--gutter); width: max-content; will-change: transform;
 }
-.gcard { width: clamp(18rem, 27vw, 28rem); flex: none; }
+/* Sin tope de 28rem: en pantallas anchas (o con el zoom bajo) cabían las seis
+   tarjetas a la vez y la galería no tenía nada que desplazar */
+.gcard { width: clamp(18rem, 27vw, 40rem); flex: none; }
 .gcard a {
   position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem;
-  height: clamp(20rem, 52vh, 28rem); padding: clamp(1.5rem, 2.4vw, 2.25rem);
+  height: clamp(20rem, 52vh, 34rem); padding: clamp(1.5rem, 2.4vw, 2.25rem);
   border-radius: 1.5rem; background: var(--panel); border: 1px solid var(--line); overflow: hidden;
   transition: border-color .4s, background .4s;
 }
@@ -363,7 +365,10 @@ html.lang-arriving .pf main, html.lang-arriving .pf footer { opacity: 0; }
   position: sticky; top: 50%; translate: 0 -50%; align-self: start;
   margin: 0; padding-right: clamp(2.5rem, 5vw, 5rem); justify-items: end; text-align: right;
 }
-.exp-head .sec-title { font-size: clamp(2.4rem, 4.3vw, 5.2rem); }
+/* El título nunca más ancho que su columna: en pantallas anchas la columna deja
+   de crecer (--max) y, sin este tope, el título pasaba por encima de la línea */
+.exp-head { container-type: inline-size; }
+.exp-head .sec-title { font-size: min(clamp(2.4rem, 4.3vw, 5.2rem), calc(100cqi / (var(--len, 12) * .78))); }
 .exp-count { margin: .5rem 0 0; display: flex; align-items: baseline; gap: .6rem; font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
 .exp-now { display: block; overflow: hidden; height: 1.1em; line-height: 1.1; font-size: clamp(1.6rem, 2.4vw, 2.4rem); color: var(--text); }
 .exp-now span { display: block; }
