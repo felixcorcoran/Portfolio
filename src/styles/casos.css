@@ -318,7 +318,7 @@ html.case-open { overflow: hidden; }
 @media (max-width: 760px) {
   .case-bar { height: 3.75rem; }
   .case-hero { gap: 1.75rem; padding-block: 1.25rem 3rem; }
-  .case-title { font-size: clamp(2rem, 10.5vw, 3.4rem); }
+  .case-title { font-size: min(clamp(2rem, 10.5vw, 3.4rem), calc(100cqi / (var(--len, 8) * .78))); }
   .case-facts { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0 1rem; }
   .case-sec { padding-block: 3rem; scroll-margin-top: 3.75rem; }
   .case-h { font-size: clamp(1.6rem, 8vw, 2.2rem); }

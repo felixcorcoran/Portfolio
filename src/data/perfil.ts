@@ -181,6 +181,7 @@ export const projects: Project[] = [
 		stack: ['Spring Boot', 'Kafka', 'Kubernetes', 'AWS', 'Terraform'],
 		// Sacado de subvenciones/plataforma/README.md y docs/decisiones/0001 a 0009
 		case: {
+			learned: [{ es: 'Cada pieza que añade una arquitectura distribuida tiene que ganarse su sitio.', en: 'Every piece a distributed architecture adds has to earn its place.' }],
 			problem: {
 				es: 'El radar en marcha funciona a coste cero con una web estática y tareas programadas. La pregunta era otra: cómo lo llevaría una empresa, con servicios que crecen por separado, eventos entre ellos, seguridad y algo que vigile que todo sigue en pie.',
 				en: 'The live radar runs at zero cost on a static site and scheduled jobs. The question here was different: how would a company run it, with services that grow separately, events between them, security and something watching that everything stays up.',
@@ -274,6 +275,7 @@ export const projects: Project[] = [
 		stack: ['Spring Boot', 'Angular', 'PostgreSQL', 'Gemini API'],
 		// Sacado de subvenciones/README.md
 		case: {
+			learned: [{ es: 'Con IA, lo difícil no es que lea: es saber qué hacer cuando duda.', en: 'With AI, the hard part isn’t reading: it’s knowing what to do when it’s unsure.' }],
 			problem: {
 				es: 'Las ayudas para autónomos y empresas se publican cada día en el Sistema Nacional de Publicidad de Subvenciones (BDNS), con sus bases en PDF. Saber si una encaja con un negocio concreto obliga a leer cada convocatoria: zona, sector, forma jurídica, plantilla, plazos.',
 				en: 'Grants for self-employed people and companies are published every day in Spain’s national grants database (BDNS), each with its terms in a PDF. Knowing whether one fits a given business means reading every call: region, sector, legal form, headcount, deadlines.',
@@ -366,6 +368,7 @@ export const projects: Project[] = [
 		stack: ['Astro SSR', 'Node.js', 'TypeScript', 'Vercel'],
 		// Sacado de diagnostico/README.md
 		case: {
+			learned: [{ es: 'Decir solo lo comprobable da más confianza que decirlo todo.', en: 'Saying only what can be checked builds more trust than saying everything.' }],
 			problem: {
 				es: 'Quien llega a la web de un negocio decide rápido: si el teléfono no se puede pulsar, si no hay forma de contactar o si la vista previa al compartir sale vacía, se va. El dueño casi nunca lo ve desde fuera.',
 				en: 'Someone landing on a business’s website decides fast: if the phone can’t be tapped, there’s no way to get in touch or the link preview comes out blank, they leave. The owner rarely sees it from the outside.',
@@ -500,6 +503,7 @@ export const projects: Project[] = [
 		stack: ['Node.js', 'GitHub Actions', 'Places API', 'Gemini API'],
 		// Repositorio privado: sin enlace. El caso, con lo que ya está publicado
 		case: {
+			learned: [{ es: 'La IA explica bien los hechos; encontrarlos es trabajo del código.', en: 'AI explains facts well; finding them is the code’s job.' }],
 			problem: {
 				es: 'Encontrar negocios locales a los que escribir con algo concreto que decirles: un fallo que se pueda comprobar en su web o en su ficha de Google, no una impresión.',
 				en: 'Finding local businesses to write to with something concrete to say: an issue that can be verified on their website or their Google listing, not an impression.',
@@ -550,6 +554,7 @@ export const projects: Project[] = [
 		stack: ['PHP (MVC)', 'MySQL', 'Gemini API', 'JavaScript'],
 		// Sacado de kaloAI/README.md
 		case: {
+			learned: [{ es: 'Las limitaciones del hosting también son requisitos.', en: 'Hosting limits are requirements too.' }],
 			problem: {
 				es: 'Planificar comidas según calorías, objetivos e intolerancias lleva tiempo, y con alergias no basta con «casi»: una receta que incluya un alimento prohibido no sirve. Y quien acompaña a un paciente, el nutricionista, necesita ver cómo va sin entrar en su cuenta.',
 				en: 'Planning meals around calories, goals and intolerances takes time, and with allergies “almost” isn’t enough: a recipe with a forbidden food is useless. And the person supporting a patient, the nutritionist, needs to see how it’s going without logging into their account.',
