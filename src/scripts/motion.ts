@@ -229,6 +229,14 @@ function start() {
                 const center = card.offsetLeft + card.offsetWidth / 2 + x;
                 const d = gsap.utils.clamp(-1, 1, (center - mid) / step);
                 const a = Math.abs(d);
+                // Prácticamente centrada: sin giro, escala ni filtro. Un resto de
+                // redondeo (0,0000008 de giro) la dejaría como capa 3D dibujada a
+                // baja resolución, y se vería borrosa aunque esté quieta
+                if (a < 0.003) {
+                    if (inner) gsap.set(inner, { clearProps: 'transform,filter' });
+                    if (shot) gsap.set(shot, { clearProps: 'transform' });
+                    return;
+                }
                 if (inner) gsap.set(inner, { transformPerspective: 1200, rotationY: -22 * d, scale: 1 - 0.14 * a, filter: `brightness(${1 - 0.5 * a})` });
                 if (shot) gsap.set(shot, { xPercent: -5 * d });
             });

@@ -681,7 +681,7 @@ html.lang-arriving .pf main, html.lang-arriving .pf footer { opacity: 0; }
   .work.is-rail .pcard { flex: 0 0 84vw; }
   .work.is-rail .pcard-actions { flex-wrap: nowrap; gap: .5rem; }
   .work.is-rail .pcard-actions .btn { padding: 0 .85rem; font-size: .85rem; white-space: nowrap; }
-  .work.is-rail .pcard-inner { will-change: transform, filter; transform-origin: 50% 50%; }
+  .work.is-rail .pcard-inner { will-change: auto; transform-origin: 50% 50%; }
   /* La captura cabe a lo alto que deje la pantalla, sin perder su proporción */
   .work.is-rail .pcard-shot { width: min(100%, clamp(8rem, calc(100svh - 33rem), 13rem) * var(--ar, 1.6)); }
   .work.is-rail .pcards-pin { padding-block: 1rem; }

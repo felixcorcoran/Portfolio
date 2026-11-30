@@ -352,6 +352,104 @@ export const projects: Project[] = [
 		},
 	},
 	{
+		name: 'Inbox Agent',
+		url: 'https://inbox-agent-rust.vercel.app/demo',
+		// En el CV, «Ver la demo» en vez de la dirección larga de Vercel
+		cvUrl: { es: 'https://inbox-agent-rust.vercel.app/demo', en: 'https://inbox-agent-rust.vercel.app/en/demo' },
+		repo: 'https://github.com/felixcorcoran/inbox-agent',
+		summary: {
+			es: 'Recepción con IA para pequeños negocios: un agente prepara la respuesta y la cita, y una persona la aprueba.',
+			en: 'AI front desk for small businesses: an agent drafts the reply and the booking, and a person approves it.',
+		},
+		highlights: [
+			{
+				es: 'Varios negocios aislados con RLS en Postgres, citas que no pueden solaparse y demo pública sin registro.',
+				en: 'Multi-tenant with Postgres row-level security, bookings that can’t overlap and a public demo with no sign-up.',
+			},
+		],
+		stack: ['Next.js', 'FastAPI', 'PostgreSQL', 'Gemini API'],
+		// Sacado de inbox-agent/README.md, docs/diseno.md y docs/decisiones/0001 a 0018
+		case: {
+			problem: {
+				es: 'Un negocio pequeño (una peluquería, un estudio de uñas, una empresa de reformas) responde todo el día a las mismas preguntas: precios, horario, «¿tenéis algo el jueves por la tarde?». Contesta tarde porque está trabajando, y el cliente se va a otro sitio. Pero un chatbot que responde solo tampoco le sirve: un precio equivocado o dos citas a la misma hora cuestan más que una respuesta lenta.',
+				en: 'A small business (a hair salon, a nail studio, a renovation company) answers the same questions all day: prices, opening hours, “anything free on Thursday afternoon?”. It replies late because it’s busy working, and the customer goes elsewhere. But a chatbot that answers on its own doesn’t work either: a wrong price or two bookings at the same time cost more than a slow reply.',
+			},
+			built: {
+				es: 'Una recepción con IA. El cliente escribe desde un chat en la web del negocio; un agente prepara la respuesta con los datos del propio negocio (servicios, precios, horario, huecos libres y notas) y, si piden cita, la propone. En la bandeja, el dueño ve el borrador con la nota de la que saca cada dato y los pasos que siguió, y lo aprueba, lo edita o lo rechaza. Nada llega al cliente ni se reserva nada hasta que una persona lo aprueba. Varios negocios en la misma aplicación, con equipo e invitaciones, y una demo pública que crea una peluquería de prueba para cada visitante.',
+				en: 'An AI front desk. The customer writes from a chat widget on the business’s website; an agent drafts the reply using the business’s own facts (services, prices, opening hours, free slots and notes) and, if they ask for an appointment, proposes one. In the inbox, the owner sees the draft with the note behind each fact and the steps it took, and approves, edits or rejects it. Nothing reaches the customer and nothing is booked until a person approves it. Several businesses in one app, with teams and invitations, and a public demo that creates a sandbox salon for each visitor.',
+			},
+			flow: [
+				{ name: { es: 'Chat', en: 'Chat' }, text: { es: 'El cliente escribe desde la web.', en: 'The customer writes from the website.' } },
+				{ name: { es: 'Agente', en: 'Agent' }, text: { es: 'Consulta servicios, huecos y notas.', en: 'Checks services, slots and notes.' } },
+				{ name: { es: 'Comprobación', en: 'Checks' }, text: { es: 'Cada precio y cada cita, contrastados.', en: 'Every price and quote, verified.' } },
+				{ name: { es: 'Aprobación', en: 'Approval' }, text: { es: 'Una persona decide; entonces se envía.', en: 'A person decides; then it’s sent.' } },
+			],
+			decisions: [
+				{
+					title: { es: 'La IA propone, una persona aprueba', en: 'The AI proposes, a person approves' },
+					text: {
+						es: 'Las herramientas del agente solo leen: buscar en las notas, ver los servicios, consultar huecos y proponer una cita. Lo único que cambia algo es la aprobación. Lo peor que puede hacer un mensaje malicioso es un mal borrador que alguien rechaza.',
+						en: 'The agent’s tools only read: search the notes, list services, check availability and propose a booking. The only thing that changes anything is approval. The worst a malicious message can do is a bad draft someone rejects.',
+					},
+				},
+				{
+					title: { es: 'Citas solapadas imposibles', en: 'Overlapping bookings are impossible' },
+					text: {
+						es: 'Al aprobar, el hueco se vuelve a comprobar dentro de la misma transacción, y una restricción de exclusión de Postgres es la última defensa: dos citas de la misma persona a la vez no caben en la base de datos.',
+						en: 'On approval, the slot is checked again inside the same transaction, and a Postgres exclusion constraint is the last line of defence: two bookings for the same person at once don’t fit in the database.',
+					},
+				},
+				{
+					title: { es: 'Cada negocio, aislado en la base de datos', en: 'Each business, isolated in the database' },
+					text: {
+						es: 'Todas las tablas llevan seguridad a nivel de fila (RLS) y claves compuestas, para que una fila no pueda apuntar a la de otro negocio ni por error. Las pruebas lo comprueban en todas las tablas y rutas.',
+						en: 'Every table has row-level security (RLS) and composite keys, so a row can’t point at another business’s, even by mistake. Tests check it on every table and route.',
+					},
+				},
+				{
+					title: { es: 'Sin framework de agentes', en: 'No agent framework' },
+					text: {
+						es: 'El bucle es código propio: como mucho cuatro rondas de herramientas y 30 segundos. El modelo va detrás de un puerto con la API compatible con OpenAI: hoy Gemini, mañana Claude u OpenAI sin tocar el resto.',
+						en: 'The loop is plain code: at most four rounds of tools and 30 seconds. The model sits behind a port using the OpenAI-compatible API: Gemini today, Claude or OpenAI tomorrow without touching the rest.',
+					},
+				},
+				{
+					title: { es: 'Postgres como cola, sin servidor encendido', en: 'Postgres as the queue, no always-on server' },
+					text: {
+						es: 'El trabajo en segundo plano es una tabla que se reclama con SKIP LOCKED. Se vacía después de cada petición y con una GitHub Action cada 10 minutos, así que basta con funciones de Vercel.',
+						en: 'Background work is a table claimed with SKIP LOCKED. It’s drained after each request and by a GitHub Action every 10 minutes, so Vercel functions are enough.',
+					},
+				},
+				{
+					title: { es: 'Coste casi cero y acotado', en: 'Near-zero, bounded cost' },
+					text: {
+						es: 'Todo funciona con planes gratuitos y sin tarjeta. La única clave de pago, la de Gemini en la demo, tiene un tope de 300 respuestas al día en total; si se acaba un cupo, la función se para con un aviso claro.',
+						en: 'Everything runs on free tiers with no card. The one paid key, the demo’s Gemini key, is capped at 300 replies a day in total; if a quota runs out, the feature stops with a clear message.',
+					},
+				},
+			],
+			facts: [
+				{ value: '18', label: { es: 'decisiones documentadas', en: 'documented decisions' } },
+				{ value: '11', label: { es: 'escenarios para evaluar al agente', en: 'scenarios to evaluate the agent' } },
+				{ value: '4', label: { es: 'herramientas, todas de solo lectura', en: 'tools, all read-only' } },
+			],
+			learned: [
+				{
+					es: 'Un agente se gana la confianza por lo que no puede hacer sin permiso.',
+					en: 'An agent earns trust through what it can’t do without permission.',
+				},
+			],
+		},
+		web: {
+			tag: { es: 'Agentes de IA', en: 'AI agents' },
+			hover: { es: 'Pruébalo sin registro', en: 'Try it, no sign-up' },
+			action: 'explore',
+			url: { es: 'https://inbox-agent-rust.vercel.app/demo', en: 'https://inbox-agent-rust.vercel.app/en/demo' },
+			mark: '@',
+			image: 'inbox',
+		},
+	},
+	{
 		name: { es: 'Diagnóstico web', en: 'Website check' },
 		url: 'https://diagnostico.felixcorcoran.es',
 		repo: 'https://github.com/felixcorcoran/diagnostico',
@@ -489,6 +587,9 @@ export const projects: Project[] = [
 	},
 	{
 		name: { es: 'Radar comercial', en: 'Lead radar' },
+		// Fuera del CV desde Inbox Agent: con siete no cabe en una página, y este es
+		// el único sin enlace ni repositorio público. Sigue en Mis trabajos
+		cv: false,
 		status: { es: 'Uso interno', en: 'Internal tool' },
 		summary: {
 			es: 'Busca cada día negocios locales con un fallo comprobable y prepara a quién contactar.',
@@ -659,11 +760,11 @@ export type SkillGroup = 'ai' | 'backend' | 'frontend' | 'integrations' | 'tools
 
 export const skills: { id: SkillGroup; label: Text; items: string[] }[] = [
 	{ id: 'ai', label: { es: 'IA y automatización', en: 'AI & automation' }, items: ['n8n', 'OpenAI API', 'Claude API', 'Gemini API', 'JSON', 'REST'] },
-	{ id: 'backend', label: { es: 'Backend', en: 'Backend' }, items: ['Java', 'Spring Boot', 'Kafka', 'Node.js', 'PHP', 'Laravel', 'PostgreSQL', 'MySQL', 'Python'] },
+	{ id: 'backend', label: { es: 'Backend', en: 'Backend' }, items: ['Java', 'Spring Boot', 'Kafka', 'Python', 'FastAPI', 'Node.js', 'PHP', 'Laravel', 'PostgreSQL', 'MySQL'] },
 	{
 		id: 'frontend',
 		label: { es: 'Frontend', en: 'Frontend' },
-		items: ['TypeScript', 'JavaScript', 'Angular', 'React', 'Astro', 'Tailwind CSS', 'Three.js', 'GSAP', 'Vite', 'HTML', 'CSS/Sass'],
+		items: ['TypeScript', 'JavaScript', 'Angular', 'React', 'Next.js', 'Astro', 'Tailwind CSS', 'Three.js', 'GSAP', 'Vite', 'HTML', 'CSS/Sass'],
 	},
 	{
 		id: 'integrations',
@@ -678,10 +779,10 @@ export const skills: { id: SkillGroup; label: Text; items: string[] }[] = [
  * lo obvio (HTML, JSON, REST…) o lo que ningún proyecto respalda, para que la
  * web enseñe solo lo que se ve en Mis trabajos
  */
-export const cvOnly = ['JSON', 'REST', 'Python', 'Vite', 'HTML', 'CSS/Sass'];
+export const cvOnly = ['JSON', 'REST', 'Vite', 'HTML', 'CSS/Sass'];
 
 /** Lo que estoy aprendiendo: sale en el portfolio (New horizons), no en el CV */
-export const learning = ['Next.js', 'Supabase'];
+export const learning = ['Supabase'];
 
 export const education = [
 	{
