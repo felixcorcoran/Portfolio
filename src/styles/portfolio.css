@@ -270,6 +270,22 @@ html.lang-arriving .pf main, html.lang-arriving .pf footer { opacity: 0; }
 .gallery-head .label { margin-bottom: 1.25rem; }
 .gallery-sub { margin: 0; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .gallery-viewport { overflow: hidden; }
+/* Fijada (escritorio): las tarjetas pasan por una ventana del ancho del
+   contenido, alineada con el título, con unas tres a la vista y la cuarta
+   asomando, así siempre hay recorrido. En los bordes se funden con el fondo */
+.gallery.is-pinned .gallery-viewport {
+  --fade: clamp(2.5rem, 5vw, 6rem);
+  --gap: clamp(1rem, 2vw, 1.75rem);
+  /* La ventana sobresale del contenido lo que mide el difuminado: la primera
+     tarjeta queda alineada con el título */
+  width: min(100%, min(100% - 2 * var(--gutter), var(--max)) + 2 * var(--fade)); margin-inline: auto;
+  container-type: inline-size;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+.gallery.is-pinned .gallery-track { padding-inline: var(--fade); gap: var(--gap); }
+.gallery.is-pinned .gcard { --cw: calc((100cqi - 2 * var(--fade) - 2 * var(--gap)) / 3.25); width: var(--cw); }
+.gallery.is-pinned .gcard a { height: min(clamp(20rem, 52vh, 34rem), calc(var(--cw) * 1.22)); }
 .gallery-track {
   list-style: none; margin: 0; display: flex; gap: clamp(1rem, 2vw, 1.75rem);
   padding: 0 var(--gutter); width: max-content; will-change: transform;

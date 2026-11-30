@@ -253,7 +253,10 @@ html.case-open { overflow: hidden; }
 .case-quote::before { content: "“"; position: absolute; left: 0; top: -.15em; font-family: var(--serif); font-style: italic; font-size: clamp(3rem, 6vw, 6rem); line-height: 1; color: var(--accent); }
 .case-quote p {
   --on: var(--text); --d: .1s;
-  margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400;
+  /* Aire arriba y abajo: el barrido (degradado recortado al texto) solo pinta
+     dentro de la caja, y sin esto cortaba la j de «mejor» y las tildes */
+  margin: -.12em 0 -.22em; padding: .12em 0 .22em;
+  font-family: var(--serif); font-style: italic; font-weight: 400;
   font-size: clamp(2rem, 4.6vw, 4.6rem); line-height: 1.04; letter-spacing: -.01em; max-width: 18ch; text-wrap: balance;
 }
 .motion .case .case-quote p {
@@ -264,6 +267,11 @@ html.case-open { overflow: hidden; }
   transition: background-position 1.8s cubic-bezier(.6, 0, .25, 1) .2s;
 }
 .motion .case .is-in .case-quote p { background-position: 0 0; }
+/* Las comillas de cierre, en azul como las de apertura, justo tras el punto.
+   Se ven desde el principio: el barrido solo enciende el texto */
+.case-quote p::after {
+  content: "”"; margin-left: .06em; color: var(--accent); -webkit-text-fill-color: var(--accent);
+}
 
 /* ---------- Siguiente caso ---------- */
 .case-foot { margin-top: auto; border-top: 1px solid var(--line); }

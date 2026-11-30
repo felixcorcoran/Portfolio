@@ -268,7 +268,10 @@ function start() {
         const gallery = document.querySelector<HTMLElement>('.gallery');
         if (!track || !pin || !gallery) return;
         gallery.classList.add('is-pinned');
-        const distance = () => Math.max(track.scrollWidth - innerWidth, 0);
+        // Lo que sobra de la tira respecto a su ventana (no a la pantalla:
+        // la ventana tiene el ancho del contenido)
+        const viewport = track.parentElement ?? document.documentElement;
+        const distance = () => Math.max(track.scrollWidth - viewport.clientWidth, 0);
         gsap.to(track, {
             x: () => -distance(), ease: 'none',
             scrollTrigger: {
