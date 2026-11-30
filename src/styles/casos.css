@@ -268,12 +268,10 @@ html.case-open { overflow: hidden; }
 }
 .motion .case .is-in .case-quote p { background-position: 0 0; }
 /* Las comillas de cierre, en azul como las de apertura, justo tras el punto.
-   Con el barrido, aparecen cuando el texto ya se ha encendido */
+   Se ven desde el principio: el barrido solo enciende el texto */
 .case-quote p::after {
   content: "”"; margin-left: .06em; color: var(--accent); -webkit-text-fill-color: var(--accent);
 }
-.motion .case .case-quote p::after { opacity: 0; transition: opacity .6s var(--ease) 1.5s; }
-.motion .case .is-in .case-quote p::after { opacity: 1; }
 
 /* ---------- Siguiente caso ---------- */
 .case-foot { margin-top: auto; border-top: 1px solid var(--line); }
