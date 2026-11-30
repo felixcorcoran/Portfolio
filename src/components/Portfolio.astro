@@ -324,7 +324,7 @@ const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4
                     <header class="sec-head exp-head">
                         <p class="label">{t('exp.label')}</p>
                         <!-- Las letras se encienden una a una con el scroll -->
-                        <h2 class="sec-title" id="exp-title" aria-label={t('exp.title')} data-exp-title>
+                        <h2 class="sec-title" id="exp-title" aria-label={t('exp.title')} data-exp-title style={`--len: ${t('exp.title').length + 1}`}>
                             <span aria-hidden="true">{[...t('exp.title')].map((ch) => <span class="ch">{ch}</span>)}<i class="dot-end ch">.</i></span>
                         </h2>
                         <p class="exp-count" aria-hidden="true"><span class="exp-now"><span data-exp-now>01</span></span><span class="exp-total">/ {String(jobs.length).padStart(2, '0')}</span></p>
