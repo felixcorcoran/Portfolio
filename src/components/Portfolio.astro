@@ -15,6 +15,7 @@ import { Image, getImage } from 'astro:assets';
 import { useTranslations } from '../utils/i18n';
 import { persona, projects, experience, skills, cvOnly, learning, education, pick } from '../data/perfil';
 import { techIcon } from '../data/iconos';
+import Casos from './Casos.astro';
 
 const { lang = 'es' } = Astro.props;
 const t = useTranslations(lang);
@@ -36,14 +37,14 @@ const shot = (key) => (key ? shots[`../assets/projects/${key}-${lang}.jpg`] ?? s
 
 // ---------- Proyectos: los que tienen ficha web, en el orden de perfil.ts
 // (los «wide» al final salvo «first», que va el primero) ----------
-const actions = { visit: t('btn.visit'), explore: t('btn.explore'), case: t('btn.case'), video: t('btn.video') };
+const actions = { visit: t('btn.visit'), explore: t('btn.explore'), video: t('btn.video') };
 const withWeb = projects.filter((p) => p.web);
 const ordered = [
     ...withWeb.filter((p) => p.web.first),
     ...withWeb.filter((p) => !p.web.wide && !p.web.first),
     ...withWeb.filter((p) => p.web.wide && !p.web.first),
 ];
-const cards = ordered.map((p) => ({
+const cards = ordered.map((p, i) => ({
     // Un dominio puede partirse antes de «.es», nunca a mitad de palabra
     name: pick(p.name, lang).replace(/\.(?=[a-z]+$)/, '​.'),
     url: p.web.url?.[lang] ?? p.url ?? null,
@@ -60,6 +61,9 @@ const cards = ordered.map((p) => ({
     imagePos: p.web.imagePos ?? 'left top',
     // La demo en vídeo se abre en la propia página (public/video), en el idioma de la página
     video: p.web.action === 'video' ? (lang === 'en' ? '/video/demo-aws-en' : '/video/demo-aws') : null,
+    // El caso a fondo (src/components/Casos.astro), con el id de su ventana
+    caseId: p.case ? `caso-${p.web.image ?? i}` : null,
+    case: p.case ?? null,
 }));
 
 // ---------- Galería: webs de clientes ----------
@@ -280,23 +284,30 @@ const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4
                                         <p class="pcard-more">{c.highlights}</p>
                                         <ul class="chips">{c.chips.map((chip) => <li>{chip}</li>)}</ul>
                                         <div class="pcard-actions">
+                                            {/* «Ver caso» abre su ventana sobre la página (src/scripts/casos.ts).
+                                                Sin JavaScript la abre el propio navegador (command / commandfor) */}
+                                            {c.caseId && (
+                                                <button class="btn btn-solid btn-case" type="button" command="show-modal" commandfor={c.caseId} data-case-open={c.caseId} aria-haspopup="dialog">
+                                                    <span>{t('btn.case')}</span><span class="btn-case-plus" aria-hidden="true"></span>
+                                                </button>
+                                            )}
                                             {c.video && (
-                                                <a class="btn btn-solid" href={`${c.video}.mp4`} data-video={c.video} data-video-title={c.name}>
+                                                <a class="btn" href={`${c.video}.mp4`} data-video={c.video} data-video-title={c.name}>
                                                     <span>{c.action}</span><span aria-hidden="true">▶</span>
                                                 </a>
                                             )}
                                             {c.url && !c.video && (
-                                                <a class="btn btn-solid" href={c.url} target="_blank" rel="noopener">
+                                                <a class="btn" href={c.url} target="_blank" rel="noopener">
                                                     <span>{c.action}</span><span aria-hidden="true">↗</span>
                                                 </a>
                                             )}
                                             {c.repo && (
-                                                <a class="btn" href={c.repo} target="_blank" rel="noopener">
+                                                <a class="btn btn-code" href={c.repo} target="_blank" rel="noopener" aria-label={t('btn.code')} title={t('btn.code')}>
                                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d={githubPath} /></svg>
-                                                    <span>{t('btn.code')}</span>
+                                                    <span aria-hidden="true">{t('btn.code')}</span>
                                                 </a>
                                             )}
-                                            {c.hover && (c.url || c.video) && <span class="pcard-hint">{c.hover}</span>}
+                                            {c.hover && <span class="pcard-hint">{c.hover}</span>}
                                         </div>
                                     </div>
                                 </article>
@@ -545,6 +556,9 @@ const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4
             </nav>
         </footer>
 
+        <!-- Los casos a fondo: una ventana por proyecto, sobre la página (src/scripts/casos.ts) -->
+        <Casos lang={lang} cards={cards} />
+
         <!-- La demo en vídeo (src/scripts/video.ts): se abre sobre la página y se cierra con Esc, el botón o fuera del vídeo -->
         <dialog class="vdialog" data-lenis-prevent aria-label={t('video.title')}>
             <div class="vdialog-box">
@@ -556,6 +570,7 @@ const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4
         <script>
             import '../scripts/idioma';
             import '../scripts/video';
+            import '../scripts/casos';
             import '../scripts/motion';
             import '../scripts/smoke';
             import '../scripts/stars';

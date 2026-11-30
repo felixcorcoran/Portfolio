@@ -1,0 +1,197 @@
+---
+/**
+ * Los casos a fondo de Mis trabajos: una ventana (<dialog>) por proyecto que
+ * se abre sobre la página con «Ver caso». El contenido sale de `case` en
+ * src/data/perfil.ts; un apartado sin datos no sale.
+ *
+ * La animación vive en src/scripts/casos.ts: la ventana crece desde la
+ * tarjeta, la captura vuela de la tarjeta a su sitio y cada apartado se
+ * enciende al llegar. Sin JavaScript, los botones la abren igual (command /
+ * commandfor) y todo se ve entero y quieto.
+ */
+import '../styles/casos.css';
+import { Image } from 'astro:assets';
+import { useTranslations } from '../utils/i18n';
+import { pick } from '../data/perfil';
+
+const { lang = 'es', cards = [] } = Astro.props;
+const t = useTranslations(lang);
+const pad = (n) => String(n).padStart(2, '0');
+const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.6.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.8-2.8 5.7-5.5 6 .5.4.9 1.1.9 2.3v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3';
+
+// Solo las tarjetas con caso, en el orden de Mis trabajos
+const withCase = cards.filter((c) => c.case);
+const cases = withCase.map((c, i) => {
+    const k = c.case;
+    const name = c.name.replace('​', '');
+    const sections = [
+        { key: 'problem', label: t('case.problem') },
+        { key: 'built', label: t('case.built') },
+        { key: 'decisions', label: t('case.decisions') },
+        ...(k.learned?.length ? [{ key: 'learned', label: t('case.learned') }] : []),
+    ].map((s, n) => ({ ...s, n: pad(n + 1), id: `${c.caseId}-${s.key}` }));
+    const next = withCase[(i + 1) % withCase.length];
+    return {
+        ...c,
+        name,
+        // El título, palabra a palabra: cada una sube de su máscara
+        words: name.split(' '),
+        n: pad(i + 1),
+        problem: k.problem[lang],
+        built: k.built[lang],
+        flow: (k.flow ?? []).map((f) => ({ name: pick(f.name, lang), text: f.text[lang] })),
+        decisions: k.decisions.map((d) => ({ title: d.title[lang], text: d.text[lang] })),
+        facts: (k.facts ?? []).map((f) => ({ value: pick(f.value, lang), label: f.label[lang] })),
+        learned: (k.learned ?? []).map((l) => l[lang]),
+        sections,
+        next: withCase.length > 1 ? { id: next.caseId, name: next.name.replace('​', ''), tag: next.tag } : null,
+    };
+});
+const total = pad(cases.length);
+---
+
+{cases.map((c) => (
+    <dialog class="case" id={c.caseId} aria-labelledby={`${c.caseId}-title`} data-case data-lenis-prevent>
+        <div class="case-panel" data-case-panel>
+            <div class="case-scroll" data-case-scroll>
+                <div class="case-content" data-case-content>
+                    <!-- Barra de arriba: posición, avance de lectura y cerrar -->
+                    <header class="case-bar">
+                        <p class="case-crumb"><span class="case-crumb-k">{t('case.label')}</span> <span class="case-crumb-n">{c.n}</span> / {total}</p>
+                        <span class="case-esc" aria-hidden="true">{t('case.esc')}</span>
+                        <button class="case-close" type="button" command="close" commandfor={c.caseId} data-case-close aria-label={t('case.close')}>
+                            <span aria-hidden="true"></span>
+                        </button>
+                        <span class="case-progress" aria-hidden="true"><i data-case-progress></i></span>
+                    </header>
+
+                    <!-- Portada del caso: texto a un lado y la captura al otro -->
+                    <section class="case-hero">
+                        <div class="case-hero-text">
+                            <p class="label" data-case-in>{c.tag}{c.status && <span class="case-status">{c.status}</span>}</p>
+                            <h2 class="case-title" id={`${c.caseId}-title`} style={`--len: ${Math.max(...c.words.map((w) => w.length)) + 1}`}>
+                                {c.words.map((w, i) => <span class="w"><span>{w}{i === c.words.length - 1 && <i class="dot-end">.</i>}</span></span>)}
+                            </h2>
+                            <p class="case-lede" data-case-in>{c.summary}</p>
+                            <ul class="chips" data-case-in>{c.chips.map((chip) => <li>{chip}</li>)}</ul>
+                            {(c.url || c.video || c.repo) && (
+                                <div class="case-actions" data-case-in>
+                                    {c.video && (
+                                        <a class="btn btn-solid" href={`${c.video}.mp4`} data-video={c.video} data-video-title={c.name}>
+                                            <span>{c.action}</span><span aria-hidden="true">▶</span>
+                                        </a>
+                                    )}
+                                    {c.url && !c.video && (
+                                        <a class="btn btn-solid" href={c.url} target="_blank" rel="noopener">
+                                            <span>{c.action}</span><span aria-hidden="true">↗</span>
+                                        </a>
+                                    )}
+                                    {c.repo && (
+                                        <a class="btn" href={c.repo} target="_blank" rel="noopener">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={githubPath} /></svg>
+                                            <span>{t('btn.code')}</span>
+                                        </a>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                        <div class="case-hero-media">
+                            {c.image && (
+                                <figure class="case-shot" style={`--ar: ${c.image.width / c.image.height}`} data-case-shot>
+                                    <Image src={c.image} alt={`${t('shot.alt')} ${c.name}`} widths={[640, 960, 1280]} sizes="(min-width: 900px) 48vw, 92vw" loading="lazy" style={`object-position: ${c.imagePos}`} />
+                                </figure>
+                            )}
+                            {c.facts.length > 0 && (
+                                <dl class="case-facts">
+                                    {c.facts.map((f) => (
+                                        <div data-case-in>
+                                            <dt>{f.label}</dt>
+                                            <dd data-count={f.value}>{f.value}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                            )}
+                        </div>
+                    </section>
+
+                    <!-- El caso: índice fijo a la izquierda y los apartados a la derecha -->
+                    <div class="case-body">
+                        <nav class="case-index" aria-label={t('case.index')}>
+                            <ol>
+                                {c.sections.map((s) => (
+                                    <li><a href={`#${s.id}`} data-case-link={s.id}><span>{s.n}</span>{s.label}</a></li>
+                                ))}
+                            </ol>
+                        </nav>
+
+                        <div class="case-sections">
+                            <section class="case-sec" id={c.sections[0].id} data-case-sec>
+                                <h3 class="case-h"><span class="case-n">{c.sections[0].n}</span><span class="wipe">{c.sections[0].label}</span></h3>
+                                <p class="case-text case-text-lg">{c.problem}</p>
+                            </section>
+
+                            <section class="case-sec" id={c.sections[1].id} data-case-sec>
+                                <h3 class="case-h"><span class="case-n">{c.sections[1].n}</span><span class="wipe">{c.sections[1].label}</span></h3>
+                                <p class="case-text">{c.built}</p>
+                                {c.flow.length > 0 && (
+                                    <div class="case-flow" style={`--steps: ${c.flow.length}`} data-case-flow>
+                                        <p class="case-flow-k">{t('case.flow')}</p>
+                                        <div class="case-flow-track">
+                                        <div class="case-flow-line" aria-hidden="true"><i class="fill"></i><i class="pulse"></i></div>
+                                        <ol>
+                                            {c.flow.map((f, i) => (
+                                                <li style={`--k: ${i}`}>
+                                                    <span class="case-node" aria-hidden="true"></span>
+                                                    <strong>{f.name}</strong>
+                                                    <span>{f.text}</span>
+                                                </li>
+                                            ))}
+                                        </ol>
+                                        </div>
+                                    </div>
+                                )}
+                            </section>
+
+                            <section class="case-sec" id={c.sections[2].id} data-case-sec>
+                                <h3 class="case-h"><span class="case-n">{c.sections[2].n}</span><span class="wipe">{c.sections[2].label}</span></h3>
+                                <ol class="case-decisions">
+                                    {c.decisions.map((d, i) => (
+                                        <li class="case-dec" data-case-dec>
+                                            <span class="case-dec-rule" aria-hidden="true"></span>
+                                            <span class="case-dec-n">{pad(i + 1)}</span>
+                                            <h4><span class="wipe">{d.title}</span></h4>
+                                            <p>{d.text}</p>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </section>
+
+                            {c.learned.length > 0 && (
+                                <section class="case-sec" id={c.sections[3].id} data-case-sec>
+                                    <h3 class="case-h"><span class="case-n">{c.sections[3].n}</span><span class="wipe">{c.sections[3].label}</span></h3>
+                                    {c.learned.map((l) => (
+                                        <blockquote class="case-quote" data-case-quote><p>{l}</p></blockquote>
+                                    ))}
+                                </section>
+                            )}
+                        </div>
+                    </div>
+
+                    <!-- El siguiente caso, sin volver a la página -->
+                    {c.next && (
+                        <footer class="case-foot">
+                            <button class="case-next" type="button" command="show-modal" commandfor={c.next.id} data-case-next={c.next.id}>
+                                <span class="label">{t('case.next')}</span>
+                                <span class="case-next-row">
+                                    <span class="case-next-name" style={`--len: ${Math.max(...c.next.name.split(' ').map((w) => w.length)) + 1}`}>{c.next.name}</span>
+                                    <span class="case-next-go" aria-hidden="true">→</span>
+                                </span>
+                                <span class="case-next-tag">{c.next.tag}</span>
+                            </button>
+                        </footer>
+                    )}
+                </div>
+            </div>
+        </div>
+    </dialog>
+))}

@@ -1,0 +1,358 @@
+/* ---------- Los casos a fondo (src/components/Casos.astro) ----------
+   Una ventana a pantalla completa sobre la página, con el mismo lenguaje que
+   el resto: fondo casi negro, titulares anchos en mayúsculas, rótulos en
+   mono y un solo acento azul. Lo que se mueve (src/scripts/casos.ts):
+   - la ventana crece desde la tarjeta (clip-path) y la captura vuela de la
+     tarjeta a su sitio;
+   - el título sube palabra a palabra de su máscara;
+   - cada apartado se enciende al llegar: el título barre de izquierda a
+     derecha como en Experiencia, las decisiones dibujan su línea y la cadena
+     de «Cómo funciona» se enciende pieza a pieza con un pulso que la recorre.
+   Sin JavaScript o con «reducir movimiento», todo se ve entero y quieto. */
+
+html.case-open { overflow: hidden; }
+
+.case {
+  position: fixed; inset: 0;
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: transparent; color: var(--text);
+  overflow: hidden;
+  font-family: var(--display); font-variation-settings: "wdth" 100; font-weight: 350;
+  -webkit-font-smoothing: antialiased;
+}
+.case::backdrop { background: rgb(5 5 6 / .7); backdrop-filter: blur(6px); opacity: 0; transition: opacity .6s var(--ease); }
+.case[open]::backdrop { opacity: 1; }
+.case a { color: inherit; text-decoration: none; }
+.case :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.case em { font-family: var(--serif); font-style: italic; font-weight: 400; }
+.case ::selection { background: var(--accent); color: var(--accent-ink); }
+
+/* El panel: lo que crece desde la tarjeta */
+.case-panel {
+  position: absolute; inset: 0; overflow: hidden;
+  background: var(--bg);
+  will-change: clip-path;
+}
+.case-scroll {
+  height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--panel-2) transparent;
+}
+.case-content { min-height: 100%; display: flex; flex-direction: column; }
+/* Lenis parado (al cerrar o al pasar al siguiente) no debe quitar el scroll:
+   con overflow: clip el navegador lo devolvería arriba de golpe */
+.case .case-scroll.lenis.lenis-stopped { overflow-y: auto; }
+
+/* ---------- Barra ---------- */
+.case-bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 1.25rem;
+  height: 4.25rem; padding-inline: var(--gutter);
+  background: rgb(10 10 11 / .78); backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--line);
+}
+.case-crumb {
+  margin: 0; margin-right: auto;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.case-crumb-k { color: var(--faint); margin-right: .5rem; }
+.case-crumb-n { color: var(--text); }
+.case-esc { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+/* Cerrar: una cruz de dos trazos que gira al pasar el ratón */
+.case-close {
+  position: relative; flex: none; width: 2.9rem; height: 2.9rem; border-radius: 50%;
+  border: 1px solid var(--line-2); background: var(--panel); color: var(--text); cursor: pointer;
+  transition: background .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
+}
+.case-close span, .case-close span::before { position: absolute; left: 50%; top: 50%; width: 1rem; height: 1.5px; background: currentColor; border-radius: 2px; }
+.case-close span { translate: -50% -50%; rotate: 45deg; transition: rotate .5s var(--ease); }
+.case-close span::before { content: ""; left: 0; top: 0; rotate: 90deg; }
+.case-close:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.case-close:hover span { rotate: 135deg; }
+/* Avance de lectura: una línea azul bajo la barra */
+.case-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; overflow: hidden; }
+.case-progress i { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(var(--p, 0)); box-shadow: 0 0 10px rgb(122 149 255 / .8); }
+
+/* ---------- Portada del caso ---------- */
+.case-hero {
+  width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto;
+  min-height: calc(100dvh - 4.25rem);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(2rem, 5vw, 5.5rem); align-items: center;
+  padding-block: clamp(2.5rem, 7vh, 5rem);
+}
+.case-hero-text { display: grid; gap: 1.4rem; justify-items: start; min-width: 0; container-type: inline-size; }
+.case .label {
+  margin: 0; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+  display: flex; flex-wrap: wrap; align-items: center; gap: .75rem;
+}
+.case .label::before { content: ""; width: 1.75rem; height: 1px; background: var(--accent); }
+.case-status { padding: .35rem .65rem; border-radius: 99px; border: 1px solid var(--line-2); font-size: 10px; letter-spacing: .12em; color: var(--text); }
+.case-title {
+  margin: 0; font-weight: 850; text-transform: uppercase; font-variation-settings: "wdth" 125;
+  /* Nunca más ancho que su columna: la palabra más larga (--len) cabe entera */
+  font-size: min(clamp(2.3rem, 5.6vw, 6rem), calc(100cqi / (var(--len, 8) * .78)));
+  line-height: .88; letter-spacing: -.045em;
+}
+/* Cada palabra en su máscara (el script la sube) */
+.case-title .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .16em 0 .1em; margin: -.16em .2em -.1em 0; }
+.case-title .w:last-child { margin-right: 0; }
+.case-title .w > span { display: inline-block; }
+.case-title .dot-end { font-style: normal; color: var(--accent); }
+.case-lede { margin: 0; font-size: clamp(1.1rem, 1.4vw, 1.3rem); line-height: 1.5; color: var(--text); max-width: 44ch; }
+.case-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .35rem; }
+.case .btn-solid { background: var(--text); color: var(--bg); border-color: var(--text); }
+.case .btn-solid:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.case-hero-media { display: grid; gap: clamp(1.25rem, 3vh, 2rem); min-width: 0; }
+/* La captura entera en su proporción, como en las tarjetas */
+.case-shot {
+  position: relative; margin: 0; width: 100%; aspect-ratio: var(--ar, 1.6); overflow: hidden;
+  border-radius: clamp(.75rem, 1.2vw, 1.2rem); border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  box-shadow: 0 50px 100px -50px rgb(0 0 0 / .95), 0 0 0 1px rgb(122 149 255 / .04);
+  transform-origin: 0 0; will-change: transform;
+}
+.case-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Cifras: el número grande arriba, lo que cuenta debajo */
+.case-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1.25rem 1.5rem; }
+.case-facts div { display: flex; flex-direction: column; gap: .55rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.case-facts dd {
+  order: -1; margin: 0; font-weight: 850; font-variation-settings: "wdth" 125; text-transform: uppercase; white-space: nowrap;
+  font-size: clamp(1.6rem, 2.5vw, 2.6rem); line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+}
+.case-facts dt { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--muted); line-height: 1.45; }
+
+/* ---------- Cuerpo: índice fijo y apartados ---------- */
+.case-body {
+  width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto;
+  display: grid; grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr); gap: clamp(2rem, 6vw, 7rem);
+  border-top: 1px solid var(--line);
+}
+.case-index { position: relative; }
+.case-index ol {
+  --row: 2.6rem;
+  position: sticky; top: calc(4.25rem + clamp(2.5rem, 7vh, 4rem));
+  list-style: none; margin: 0; padding: clamp(3rem, 9vh, 6rem) 0 0 1.4rem;
+}
+/* La línea del índice y el marcador que baja hasta el apartado que se lee */
+.case-index ol::before { content: ""; position: absolute; left: 0; top: clamp(3rem, 9vh, 6rem); height: calc(var(--rows, 3) * var(--row)); width: 1px; background: var(--line-2); }
+.case-index ol::after {
+  content: ""; position: absolute; left: -4px; top: calc(clamp(3rem, 9vh, 6rem) + var(--row) / 2 - 4.5px);
+  width: 9px; height: 9px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 4px rgb(122 149 255 / .28), 0 0 18px 4px rgb(122 149 255 / .65);
+  transform: translateY(calc(var(--at, 0) * var(--row)));
+  transition: transform .7s var(--ease);
+}
+.case-index li { height: var(--row); display: flex; align-items: center; }
+.case-index a {
+  display: flex; align-items: baseline; gap: .8rem;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint);
+  transition: color .4s var(--ease);
+}
+.case-index a span { color: var(--faint); transition: color .4s var(--ease); }
+.case-index a:hover, .case-index a.is-on { color: var(--text); }
+.case-index a.is-on span { color: var(--accent); }
+
+.case-sections { min-width: 0; }
+.case-sec { padding-block: clamp(3rem, 9vh, 6rem); scroll-margin-top: 4.25rem; }
+.case-sec + .case-sec { border-top: 1px solid var(--line); }
+.case-h {
+  margin: 0 0 clamp(1.5rem, 4vh, 2.5rem); display: flex; align-items: baseline; gap: 1rem;
+  font-weight: 800; text-transform: uppercase; font-variation-settings: "wdth" 115;
+  font-size: clamp(1.8rem, 3.6vw, 3.6rem); line-height: .92; letter-spacing: -.035em;
+}
+.case-n { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .1em; color: var(--accent); translate: 0 -.3em; }
+.case-text { margin: 0; font-size: 1.08rem; line-height: 1.7; color: var(--muted); max-width: 64ch; }
+.case-text-lg { font-size: clamp(1.3rem, 2.1vw, 1.95rem); line-height: 1.38; font-weight: 300; letter-spacing: -.015em; color: var(--text); max-width: 40ch; }
+
+/* Barrido de color en los títulos (el mismo de Experiencia): mitad
+   encendida, mitad apagada; al llegar, el degradado se desplaza */
+.motion .case .wipe {
+  color: transparent; -webkit-text-fill-color: transparent;
+  background: linear-gradient(90deg, var(--on, var(--text)) 0 42%, rgb(241 239 234 / .16) 58% 100%) 100% 0 / 250% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-position 1s cubic-bezier(.6, 0, .25, 1) var(--d, 0s);
+}
+.motion .case .case-sec.is-in > .case-h .wipe, .motion .case .case-dec.is-in .wipe { background-position: 0 0; }
+.motion .case .case-sec .case-text { transition: opacity .9s var(--ease) .15s, translate .9s var(--ease) .15s; }
+.motion .case .case-sec:not(.is-in) .case-text { opacity: 0; translate: 0 24px; }
+
+/* ---------- Cómo funciona: una cadena de piezas ---------- */
+.case-flow { --node: 14px; position: relative; margin-top: clamp(2.5rem, 6vh, 4rem); }
+.case-flow-k { margin: 0 0 1.5rem; font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.case-flow ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); }
+.case-flow li { position: relative; display: grid; gap: .45rem; align-content: start; padding: calc(var(--node) + 1.25rem) 1.25rem 0 0; }
+.case-flow strong { font-weight: 750; text-transform: uppercase; font-variation-settings: "wdth" 112; font-size: clamp(1rem, 1.3vw, 1.2rem); letter-spacing: -.01em; color: var(--text); }
+.case-flow li > span:last-child { font-size: .93rem; line-height: 1.5; color: var(--muted); }
+/* La línea va del centro del primer nodo al del último */
+.case-flow-track { position: relative; }
+.case-flow-line {
+  position: absolute; left: calc(var(--node) / 2); top: calc(var(--node) / 2 - .5px);
+  width: calc(100% * (var(--steps) - 1) / var(--steps)); height: 1px; background: var(--line-2);
+}
+.case-flow-line .fill { position: absolute; inset: 0; background: var(--accent); transform-origin: left; }
+/* El pulso: un punto de luz que recorre la cadena, como un dato que pasa */
+.case-flow-line .pulse {
+  position: absolute; top: 50%; left: 0; width: 70px; height: 3px; translate: -100% -50%; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, rgb(122 149 255 / .9) 70%, #fff);
+  box-shadow: 0 0 12px 2px rgb(122 149 255 / .6);
+  opacity: 0;
+}
+.case-node {
+  position: absolute; left: 0; top: 0; width: var(--node); height: var(--node); border-radius: 50%;
+  background: var(--accent); border: 1px solid var(--accent);
+  box-shadow: 0 0 0 4px rgb(122 149 255 / .16), 0 0 16px 2px rgb(122 149 255 / .45);
+}
+.case-flow ol { position: relative; }
+
+/* Con movimiento: apagada hasta que llega, luego se enciende en orden */
+.motion .case .case-flow-line .fill { transform: scaleX(0); transition: transform 1.4s cubic-bezier(.6, 0, .25, 1) .2s; }
+.motion .case .case-node {
+  background: var(--bg); border-color: var(--line-2); box-shadow: none;
+  transition: background .5s var(--ease), border-color .5s var(--ease), box-shadow .5s var(--ease);
+  transition-delay: calc(.2s + var(--k) * 1.4s / max(var(--steps) - 1, 1));
+}
+.motion .case .case-flow li > :not(.case-node) { opacity: .25; transition: opacity .6s var(--ease); transition-delay: calc(.25s + var(--k) * 1.4s / max(var(--steps) - 1, 1)); }
+.motion .case .case-flow.is-in .case-flow-line .fill { transform: scaleX(1); }
+.motion .case .case-flow.is-in .case-node { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px rgb(122 149 255 / .16), 0 0 16px 2px rgb(122 149 255 / .45); }
+.motion .case .case-flow.is-in li > :not(.case-node) { opacity: 1; }
+.motion .case .case-flow.is-in .pulse { animation: case-pulse 3.2s cubic-bezier(.55, 0, .45, 1) 1.8s infinite; }
+@keyframes case-pulse {
+  0% { left: 0; opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+/* ---------- Decisiones: filas que dibujan su línea ---------- */
+.case-decisions { list-style: none; margin: 0; padding: 0; }
+.case-dec {
+  position: relative; display: grid; grid-template-columns: 3.25rem minmax(0, 1fr) minmax(0, 1.2fr); gap: .6rem clamp(1.25rem, 3vw, 3rem);
+  padding-block: clamp(1.4rem, 3.4vh, 2.1rem); align-items: baseline;
+}
+.case-dec::before { content: ""; position: absolute; inset: 0 calc(-1 * clamp(.75rem, 1.5vw, 1.5rem)); border-radius: 1rem; background: var(--panel); opacity: 0; transition: opacity .4s var(--ease); z-index: -1; }
+.case-dec:hover::before { opacity: 1; }
+.case-decisions { position: relative; z-index: 0; border-bottom: 1px solid var(--line); }
+.case-dec-rule { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, var(--accent), var(--line-2) 40%, var(--line)); transform-origin: left; }
+.case-dec-n { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; color: var(--accent); }
+.case-dec h4 {
+  margin: 0; font-weight: 750; text-transform: uppercase; font-variation-settings: "wdth" 105;
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.05; letter-spacing: -.015em; text-wrap: balance;
+}
+.case-dec p { margin: 0; font-size: 1rem; line-height: 1.65; color: var(--muted); }
+.motion .case .case-dec-rule { transform: scaleX(0); transition: transform 1.1s cubic-bezier(.6, 0, .25, 1); }
+.motion .case .case-dec p, .motion .case .case-dec-n { opacity: 0; translate: 0 14px; transition: opacity .8s var(--ease) .25s, translate .8s var(--ease) .25s; }
+.motion .case .case-dec h4 { --d: .1s; }
+.motion .case .case-dec.is-in .case-dec-rule { transform: scaleX(1); }
+.motion .case .case-dec.is-in p, .motion .case .case-dec.is-in .case-dec-n { opacity: 1; translate: 0 0; }
+
+/* ---------- Lo que aprendí: la frase grande, en serif ---------- */
+.case-quote { margin: 0; position: relative; padding-left: clamp(1.75rem, 3vw, 3rem); }
+.case-quote::before { content: "“"; position: absolute; left: 0; top: -.15em; font-family: var(--serif); font-style: italic; font-size: clamp(3rem, 6vw, 6rem); line-height: 1; color: var(--accent); }
+.case-quote p {
+  --on: var(--text); --d: .1s;
+  margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400;
+  font-size: clamp(2rem, 4.6vw, 4.6rem); line-height: 1.04; letter-spacing: -.01em; max-width: 18ch; text-wrap: balance;
+}
+.motion .case .case-quote p {
+  color: transparent; -webkit-text-fill-color: transparent;
+  background: linear-gradient(90deg, var(--text) 0 42%, rgb(241 239 234 / .16) 58% 100%) 100% 0 / 250% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-position 1.8s cubic-bezier(.6, 0, .25, 1) .2s;
+}
+.motion .case .is-in .case-quote p { background-position: 0 0; }
+
+/* ---------- Siguiente caso ---------- */
+.case-foot { margin-top: auto; border-top: 1px solid var(--line); }
+.case-next {
+  display: grid; gap: 1rem; justify-items: start; width: 100%;
+  padding: clamp(3rem, 10vh, 6.5rem) var(--gutter) clamp(3rem, 9vh, 6rem);
+  background: none; border: 0; color: var(--text); text-align: left; cursor: pointer; font: inherit;
+  width: min(100%, calc(var(--max) + 2 * var(--gutter))); margin-inline: auto;
+}
+.case-next .label { color: var(--muted); }
+.case-next-row { display: flex; align-items: center; justify-content: space-between; gap: 2rem; width: 100%; container-type: inline-size; }
+/* El nombre, en contorno; al pasar el ratón se rellena de izquierda a derecha */
+.case-next-name {
+  font-weight: 850; text-transform: uppercase; font-variation-settings: "wdth" 125;
+  font-size: min(clamp(2.2rem, 7.4vw, 7rem), calc(100cqi / (var(--len, 8) * .8))); line-height: .86; letter-spacing: -.045em; text-wrap: balance;
+  /* Aire arriba para que el relleno cubra también las tildes */
+  padding-top: .18em; margin-top: -.18em;
+  color: transparent; -webkit-text-stroke: 1.5px rgb(241 239 234 / .55);
+  background: linear-gradient(var(--text), var(--text)) 0 0 / 0% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  transition: background-size .9s cubic-bezier(.6, 0, .25, 1), -webkit-text-stroke-color .6s;
+}
+.case-next:hover .case-next-name, .case-next:focus-visible .case-next-name { background-size: 100% 100%; -webkit-text-stroke-color: var(--text); }
+.case-next-go {
+  flex: none; width: clamp(3.5rem, 6vw, 5.5rem); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--line-2); font-size: clamp(1.2rem, 2vw, 1.8rem);
+  transition: background .4s var(--ease), color .4s var(--ease), border-color .4s var(--ease), transform .6s var(--ease);
+}
+.case-next:hover .case-next-go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); transform: translateX(.4rem) rotate(-45deg); }
+.case-next-tag { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+
+/* ---------- «Ver caso» en las tarjetas: un + que se vuelve flecha ---------- */
+.btn-case-plus { position: relative; width: .8rem; height: .8rem; flex: none; }
+.btn-case-plus::before, .btn-case-plus::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 100%; height: 1.6px; translate: -50% -50%; background: currentColor; border-radius: 2px;
+  transition: rotate .5s var(--ease), width .5s var(--ease);
+}
+.btn-case-plus::after { rotate: 90deg; }
+.btn-case:hover .btn-case-plus::before { rotate: 90deg; }
+.btn-case:hover .btn-case-plus::after { rotate: 180deg; }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1000px) {
+  .case-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; align-items: start; padding-top: 2rem; }
+  .case-hero-media { order: -1; }
+  .case-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .case-index { display: none; }
+  .case-esc { display: none; }
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 760px) {
+  .case-bar { height: 3.75rem; }
+  .case-hero { gap: 1.75rem; padding-block: 1.25rem 3rem; }
+  .case-title { font-size: clamp(2rem, 10.5vw, 3.4rem); }
+  .case-facts { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0 1rem; }
+  .case-sec { padding-block: 3rem; scroll-margin-top: 3.75rem; }
+  .case-h { font-size: clamp(1.6rem, 8vw, 2.2rem); }
+  .case-text { font-size: 1rem; }
+  /* La cadena, en vertical: la línea baja por la izquierda */
+  .case-flow ol { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .case-flow li { padding: 0 0 0 calc(var(--node) + 1.1rem); }
+  .case-flow-line { left: calc(var(--node) / 2 - .5px); top: calc(var(--node) / 2); width: 1px; height: var(--flow-h, calc(100% - 3rem)); }
+  .case-flow-line .fill { transform-origin: top; }
+  .motion .case .case-flow-line .fill { transform: scaleY(0); }
+  .motion .case .case-flow.is-in .case-flow-line .fill { transform: scaleY(1); }
+  .case-flow-line .pulse { width: 3px; height: 60px; translate: -50% -100%; left: 50%; top: 0; background: linear-gradient(180deg, transparent, rgb(122 149 255 / .9) 70%, #fff); }
+  .motion .case .case-flow.is-in .pulse { animation-name: case-pulse-v; }
+  .case-dec { grid-template-columns: 2.25rem minmax(0, 1fr); }
+  .case-dec p { grid-column: 2; }
+  .case-next-go { display: none; }
+  .case-next-name { -webkit-text-stroke-width: 1px; }
+}
+/* Sin ratón no hay «pasar por encima»: el contorno, más visible */
+@media (hover: none) { .case-next-name { -webkit-text-stroke-color: rgb(241 239 234 / .85); } }
+@keyframes case-pulse-v {
+  0% { top: 0; opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* En el raíl del móvil, «Código» se queda en el icono para que quepan los botones */
+@media (max-width: 760px) {
+  .pcard-actions .btn-code { width: 2.75rem; padding: 0; justify-content: center; }
+  .pcard-actions .btn-code span { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case::backdrop { transition: none; }
+  .case-close span, .btn-case-plus::before, .btn-case-plus::after, .case-next-name, .case-next-go { transition: none; }
+}

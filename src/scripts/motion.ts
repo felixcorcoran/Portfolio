@@ -26,6 +26,9 @@ function start() {
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
+    // Con un caso abierto (src/scripts/casos.ts), la página no se mueve debajo
+    document.addEventListener('case:open', () => lenis.stop());
+    document.addEventListener('case:close', () => lenis.start());
 
     // Enlaces internos con el mismo scroll suave
     document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
