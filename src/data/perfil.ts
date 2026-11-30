@@ -18,6 +18,27 @@ export type Text = Record<Lang, string>;
 export type Label = string | Text;
 export const pick = (value: Label, lang: Lang) => (typeof value === 'string' ? value : value[lang]);
 
+/**
+ * El caso contado a fondo: se abre sobre la página con «Ver caso»
+ * (src/components/Casos.astro). Solo lo que está documentado en el
+ * repositorio del proyecto o ya contado en otra parte; lo que falta se queda
+ * fuera y su apartado no sale.
+ */
+export interface Case {
+	/** 01 · El problema: qué hacía falta */
+	problem: Text;
+	/** 02 · Qué construí */
+	built: Text;
+	/** Cómo funciona, por pasos: una cadena de piezas que se encienden en orden */
+	flow?: { name: Label; text: Text }[];
+	/** 03 · Decisiones: qué elegí y por qué */
+	decisions: { title: Text; text: Text }[];
+	/** Cifras reales del proyecto, junto a la captura. value: tal cual se lee */
+	facts?: { value: Label; label: Text }[];
+	/** 04 · Lo que aprendí. Vacío: el apartado no sale */
+	learned?: Text[];
+}
+
 export interface Project {
 	name: Label;
 	url?: string;
@@ -32,16 +53,19 @@ export interface Project {
 	summary: Text;
 	highlights: Text[];
 	stack: string[];
+	/** El caso a fondo, que se abre con «Ver caso» en Mis trabajos */
+	case?: Case;
 	/** Cómo sale en Mis trabajos del portfolio. Sin esto, solo sale en el CV. */
 	web?: {
 		/** Resumen de dos líneas para la tarjeta pequeña de móvil (si summary no cabe) */
 		short?: Text;
 		/** Rótulo pequeño encima del nombre */
 		tag: Text;
-		/** Lo que se lee al pasar el ratón, bajo «Visitar web», «Explorar» o «Ver caso» */
+		/** Lo que se lee al pasar el ratón, junto a los botones */
 		hover?: Text;
-		action?: 'visit' | 'explore' | 'case' | 'video';
-		/** Otra dirección para la web (p. ej. con /en, o el caso contado en otra página) */
+		/** El enlace de fuera, junto a «Ver caso»: la web, la plataforma o la demo en vídeo */
+		action?: 'visit' | 'explore' | 'video';
+		/** Otra dirección para la web (p. ej. con /en) */
 		url?: Text;
 		/** Letra o símbolo gigante de fondo */
 		mark: string;
@@ -155,6 +179,74 @@ export const projects: Project[] = [
 			},
 		],
 		stack: ['Spring Boot', 'Kafka', 'Kubernetes', 'AWS', 'Terraform'],
+		// Sacado de subvenciones/plataforma/README.md y docs/decisiones/0001 a 0009
+		case: {
+			learned: [{ es: 'Cada pieza que añade una arquitectura distribuida tiene que ganarse su sitio.', en: 'Every piece a distributed architecture adds has to earn its place.' }],
+			problem: {
+				es: 'El radar en marcha funciona a coste cero con una web estática y tareas programadas. La pregunta era otra: cómo lo llevaría una empresa, con servicios que crecen por separado, eventos entre ellos, seguridad y algo que vigile que todo sigue en pie.',
+				en: 'The live radar runs at zero cost on a static site and scheduled jobs. The question here was different: how would a company run it, with services that grow separately, events between them, security and something watching that everything stays up.',
+			},
+			built: {
+				es: 'Lo reconstruí como cinco servicios Spring Boot con arquitectura hexagonal, cada uno con su PostgreSQL, que solo se hablan por Kafka. Delante, una pasarela con Keycloak (OAuth2 / OIDC). Trazas y métricas con OpenTelemetry y Grafana, despliegue con Helm en Kubernetes y en AWS con Terraform (EKS, RDS, ECR). Las reglas del encaje son las de la web en producción y se prueban contra ella. Lo levanté en AWS, lo probé, grabé la demo y lo apagué.',
+				en: 'I rebuilt it as five Spring Boot services with hexagonal architecture, each with its own PostgreSQL, talking to each other only through Kafka. In front, a gateway with Keycloak (OAuth2 / OIDC). Traces and metrics with OpenTelemetry and Grafana, deployed with Helm on Kubernetes and on AWS with Terraform (EKS, RDS, ECR). The matching rules are the live website’s own and are tested against it. I brought it up on AWS, tested it, recorded the demo and tore it down.',
+			},
+			flow: [
+				{ name: { es: 'Recogida', en: 'Collection' }, text: { es: 'Trae las convocatorias de la BDNS.', en: 'Fetches the calls from the BDNS.' } },
+				{ name: { es: 'Lectura', en: 'Reading' }, text: { es: 'Gemini lee las bases.', en: 'Gemini reads each call.' } },
+				{ name: { es: 'Encaje', en: 'Matching' }, text: { es: 'Las reglas, por REST.', en: 'The rules, over REST.' } },
+				{ name: { es: 'Avisos', en: 'Alerts' }, text: { es: 'El correo de cada mañana.', en: 'The morning email.' } },
+				{ name: { es: 'Preguntas', en: 'Questions' }, text: { es: 'RAG con citas literales.', en: 'RAG with literal quotes.' } },
+			],
+			decisions: [
+				{
+					title: { es: 'Hexagonal en cada servicio', en: 'Hexagonal in every service' },
+					text: {
+						es: 'Las reglas del encaje ya vivían en tres sitios y tenían que responder lo mismo en todos. El dominio va en Java sin dependencias: ni Spring, ni Jackson, ni JDBC.',
+						en: 'The matching rules already lived in three places and had to give the same answer in all of them. The domain is plain Java with no dependencies: no Spring, no Jackson, no JDBC.',
+					},
+				},
+				{
+					title: { es: 'Eventos de Kafka, no llamadas', en: 'Kafka events, not calls' },
+					text: {
+						es: 'Cada paso va a su ritmo: la lectura depende del cupo gratuito de Gemini. Por REST, un paso caído pararía a los demás. La clave es el código de la convocatoria, así que sus eventos llegan en orden.',
+						en: 'Each step runs at its own pace: reading depends on Gemini’s free quota. Over REST, one step going down would stop the rest. The key is the call’s code, so its events arrive in order.',
+					},
+				},
+				{
+					title: { es: 'Outbox transaccional', en: 'Transactional outbox' },
+					text: {
+						es: 'Kafka y PostgreSQL no comparten transacción. El evento se escribe en la misma transacción que el dato y un relevo lo publica; quien consume descarta los repetidos. Se descartó Debezium.',
+						en: 'Kafka and PostgreSQL don’t share a transaction. The event is written in the same transaction as the data and a relay publishes it; consumers drop duplicates. Debezium was ruled out.',
+					},
+				},
+				{
+					title: { es: 'Los avisos preguntan al encaje', en: 'Alerts ask the matcher' },
+					text: {
+						es: 'Una cuarta copia de las reglas sería otra cosa que mantener igual, y repartir los perfiles dejaría datos personales en dos servicios. Las suscripciones tienen un solo dueño.',
+						en: 'A fourth copy of the rules would be one more thing to keep in sync, and sharing profiles would put personal data in two services. Subscriptions have a single owner.',
+					},
+				},
+				{
+					title: { es: 'Respuestas solo con citas', en: 'Answers only with quotes' },
+					text: {
+						es: 'Un modelo con los pasajes delante aún puede completar con lo habitual. Cada dato de la respuesta tiene que venir con su cita literal de las bases, y se comprueba que está ahí.',
+						en: 'A model with the passages in front of it can still fill gaps with the usual. Every fact in an answer has to come with its literal quote from the call, and the quote is checked.',
+					},
+				},
+				{
+					title: { es: 'AWS para grabar y apagar', en: 'AWS to record, then tear down' },
+					text: {
+						es: 'Sin NAT ni balanceador y sin copias de la base de datos: el clúster se cobra por hora. Todo se borra con terraform destroy.',
+						en: 'No NAT, no load balancer, no database backups: the cluster is billed by the hour. Everything goes with terraform destroy.',
+					},
+				},
+			],
+			facts: [
+				{ value: '5', label: { es: 'servicios y una pasarela', en: 'services and a gateway' } },
+				{ value: { es: '3.600', en: '3,600' }, label: { es: 'casos en la prueba de contrato', en: 'cases in the contract test' } },
+				{ value: '9', label: { es: 'decisiones documentadas', en: 'documented decisions' } },
+			],
+		},
 		web: {
 			tag: { es: 'Arquitectura y cloud', en: 'Architecture & cloud' },
 			hover: { es: 'Demo en AWS', en: 'AWS demo' },
@@ -181,6 +273,73 @@ export const projects: Project[] = [
 			},
 		],
 		stack: ['Spring Boot', 'Angular', 'PostgreSQL', 'Gemini API'],
+		// Sacado de subvenciones/README.md
+		case: {
+			learned: [{ es: 'Con IA, lo difícil no es que lea: es saber qué hacer cuando duda.', en: 'With AI, the hard part isn’t reading: it’s knowing what to do when it’s unsure.' }],
+			problem: {
+				es: 'Las ayudas para autónomos y empresas se publican cada día en el Sistema Nacional de Publicidad de Subvenciones (BDNS), con sus bases en PDF. Saber si una encaja con un negocio concreto obliga a leer cada convocatoria: zona, sector, forma jurídica, plantilla, plazos.',
+				en: 'Grants for self-employed people and companies are published every day in Spain’s national grants database (BDNS), each with its terms in a PDF. Knowing whether one fits a given business means reading every call: region, sector, legal form, headcount, deadlines.',
+			},
+			built: {
+				es: 'Un radar que cada mañana recoge las convocatorias nuevas de toda España, lee sus bases con IA y, con un formulario, dice a cuáles puede optar tu negocio y por qué. Las deja en «Puedes pedirla», «Revisa» o «No encaja», siempre con sus motivos, y avisa por email de las que van llegando.',
+				en: 'A radar that collects every new call in Spain each morning, reads its terms with AI and, through a short form, tells you which ones your business can apply for and why. It sorts them into “You can apply”, “Check” or “Doesn’t fit”, always with the reasons, and emails you the new ones.',
+			},
+			flow: [
+				{ name: { es: 'Recoger', en: 'Collect' }, text: { es: 'La API pública de la BDNS, cada mañana.', en: 'The BDNS public API, every morning.' } },
+				{ name: { es: 'Leer', en: 'Read' }, text: { es: 'Gemini saca de las bases lo que importa.', en: 'Gemini pulls what matters from the terms.' } },
+				{ name: { es: 'Encajar', en: 'Match' }, text: { es: 'Perfil contra convocatoria, con motivos.', en: 'Profile against call, with reasons.' } },
+				{ name: { es: 'Avisar', en: 'Alert' }, text: { es: 'Email con las nuevas que encajan.', en: 'Email with new calls that fit.' } },
+			],
+			decisions: [
+				{
+					title: { es: 'Solo lo que dice el documento', en: 'Only what the document says' },
+					text: {
+						es: 'Lo que las bases no dicen se queda como «no consta», y la respuesta de la IA se valida antes de guardarse. Si un dato no se puede saber, la ayuda va a «Revisa», nunca a «Puedes pedirla».',
+						en: 'Whatever the terms don’t say stays as “not stated”, and the AI’s answer is validated before it is saved. If something can’t be known, the grant goes to “Check”, never to “You can apply”.',
+					},
+				},
+				{
+					title: { es: 'Una fecha dudosa no cierra nada', en: 'A doubtful date closes nothing' },
+					text: {
+						es: 'Manda la fecha de cierre de la BDNS. La que saca la IA solo cuenta si la BDNS no da ninguna y el texto del plazo la nombra; si no, se aparta con su motivo.',
+						en: 'The BDNS closing date wins. The one the AI reads only counts if the BDNS gives none and the deadline text names it; otherwise it is set aside with its reason.',
+					},
+				},
+				{
+					title: { es: 'Un fallo nunca borra datos', en: 'A failure never deletes data' },
+					text: {
+						es: 'Cada día vuelve a pedir la ficha de las guardadas y apunta lo que cambia. Si la ficha no llega o llega incompleta, la convocatoria se queda como estaba.',
+						en: 'Every day it fetches the record of each saved call again and notes what changed. If the record doesn’t arrive or arrives incomplete, the call stays as it was.',
+					},
+				},
+				{
+					title: { es: 'Coste cero', en: 'Zero cost' },
+					text: {
+						es: 'La API de la BDNS es abierta. Gemini, en su nivel gratuito con una cadena de modelos: si uno agota su cupo se pasa al siguiente y lo pendiente sigue al día siguiente. GitHub Actions y Vercel, en sus planes gratuitos.',
+						en: 'The BDNS API is open. Gemini, on its free tier with a chain of models: when one runs out of quota the next takes over and the rest waits for tomorrow. GitHub Actions and Vercel, on their free plans.',
+					},
+				},
+				{
+					title: { es: 'Sin cuentas ni servidor', en: 'No accounts, no server' },
+					text: {
+						es: 'Las ayudas guardadas y los negocios con nombre viven en el navegador. Con un negocio, la portada descarga solo la lista de su comunidad.',
+						en: 'Saved grants and named businesses live in the browser. With a business set, the home page downloads only its region’s list.',
+					},
+				},
+				{
+					title: { es: 'Se vigila solo', en: 'It watches itself' },
+					text: {
+						es: 'Cada día mira cómo fue la recogida y la lectura. Si algo falla abre un issue en GitHub, uno solo a la vez, y lo cierra cuando todo vuelve a estar en orden.',
+						en: 'Every day it checks how collection and reading went. If something fails it opens a GitHub issue, only one at a time, and closes it once everything is back in order.',
+					},
+				},
+			],
+			facts: [
+				{ value: { es: '3.600', en: '3,600' }, label: { es: 'casos de prueba en los avisos', en: 'test cases in the alerts' } },
+				{ value: { es: '0 €', en: '€0' }, label: { es: 'de coste al mes', en: 'running cost a month' } },
+				{ value: { es: '85-90 %', en: '85-90%' }, label: { es: 'menos descarga con un negocio', en: 'less download with a business set' } },
+			],
+		},
 		web: {
 			tag: { es: 'Datos abiertos e IA', en: 'Open data & AI' },
 			hover: { es: 'Busca tus ayudas', en: 'Find your grants' },
@@ -207,6 +366,48 @@ export const projects: Project[] = [
 			},
 		],
 		stack: ['Astro SSR', 'Node.js', 'TypeScript', 'Vercel'],
+		// Sacado de diagnostico/README.md
+		case: {
+			learned: [{ es: 'Decir solo lo comprobable da más confianza que decirlo todo.', en: 'Saying only what can be checked builds more trust than saying everything.' }],
+			problem: {
+				es: 'Quien llega a la web de un negocio decide rápido: si el teléfono no se puede pulsar, si no hay forma de contactar o si la vista previa al compartir sale vacía, se va. El dueño casi nunca lo ve desde fuera.',
+				en: 'Someone landing on a business’s website decides fast: if the phone can’t be tapped, there’s no way to get in touch or the link preview comes out blank, they leave. The owner rarely sees it from the outside.',
+			},
+			built: {
+				es: 'Una herramienta pública: escribes la dirección de una web y visita la portada como lo haría una persona. Mira si responde y si el HTTPS es válido, si el teléfono se puede pulsar en el móvil, si hay contacto, si los enlaces funcionan, la vista previa al compartir, un copyright antiguo o un enlace de reservas roto. Cada resultado dice el hecho que encontró y por qué importa. En español e inglés, con modo claro y oscuro.',
+				en: 'A public tool: you type a website’s address and it visits the home page the way a person would. It checks whether it responds and HTTPS is valid, whether the phone can be tapped on mobile, whether there is a contact route, whether links work, the link preview, an old copyright year or a broken booking link. Each result states the fact it found and why it matters. In Spanish and English, with light and dark mode.',
+			},
+			decisions: [
+				{
+					title: { es: '«¿Cómo sé esto?»', en: '“How do I know this?”' },
+					text: {
+						es: 'Cada frase tiene que responder a esa pregunta. Lo que no se puede saber desde fuera no se dice, y una señal que no esté definida con sus textos no se enseña.',
+						en: 'Every sentence has to answer that question. What can’t be known from the outside isn’t said, and a signal without its defined texts isn’t shown.',
+					},
+				},
+				{
+					title: { es: 'Nadie la usa contra redes internas', en: 'No one can aim it at internal networks' },
+					text: {
+						es: 'Solo pide direcciones públicas. La resolución DNS se comprueba en cada conexión y en cada redirección, contra IPs privadas, IPv6, puertos y nombres internos (SSRF).',
+						en: 'It only requests public addresses. DNS resolution is checked on every connection and every redirect, against private IPs, IPv6, ports and internal names (SSRF).',
+					},
+				},
+				{
+					title: { es: 'Límites y nada guardado', en: 'Limits, and nothing stored' },
+					text: {
+						es: 'Un máximo de peticiones por IP y caché de 10 minutos en memoria. La dirección que se escribe no se guarda ni sale en los logs.',
+						en: 'A cap on requests per IP and a 10-minute in-memory cache. The address you type is neither stored nor logged.',
+					},
+				},
+				{
+					title: { es: 'Funciona sin clave', en: 'Works without a key' },
+					text: {
+						es: 'La velocidad en móvil sale de PageSpeed Insights si hay clave de API. Sin ella, el resto funciona igual.',
+						en: 'Mobile speed comes from PageSpeed Insights when there is an API key. Without it, everything else works the same.',
+					},
+				},
+			],
+		},
 		web: {
 			tag: { es: 'Herramienta pública', en: 'Public tool' },
 			hover: { es: 'Prueba tu web', en: 'Test your website' },
@@ -230,12 +431,52 @@ export const projects: Project[] = [
 			},
 		],
 		stack: ['Shopify Liquid', 'GraphQL', 'n8n', 'Gemini API', 'Telegram'],
+		// El mismo caso que cuenta felixcorcoran.es (src/components/Case.astro en
+		// felixcorcoran-landing), aquí con la parte técnica. La tienda aún no es
+		// pública: el caso es lo único que se enlaza
+		case: {
+			problem: {
+				es: 'Un negocio de cartas coleccionables dando el salto a su propia tienda online. Muchos productos, y en cada uno la misma información que ordenar: entender qué es, clasificarlo y estructurarlo antes de que entre en la tienda.',
+				en: 'A trading card business making the leap to its own online store. Lots of products, and in every one the same information to sort out: work out what it is, classify it and structure it before it goes into the store.',
+			},
+			built: {
+				es: 'La tienda en Shopify, diseñada desde cero con secciones Liquid a medida. Y un alta de productos que empieza en el móvil: un mensaje por Telegram, Gemini lo interpreta y escribe la ficha, n8n orquesta los pasos y la API de Shopify crea el producto.',
+				en: 'The Shopify store, designed from scratch with custom Liquid sections. And product onboarding that starts on the phone: a Telegram message, Gemini parses it and writes the listing, n8n orchestrates the steps and the Shopify API creates the product.',
+			},
+			flow: [
+				{ name: 'Telegram', text: { es: 'Un mensaje desde el móvil.', en: 'A message from the phone.' } },
+				{ name: 'Gemini', text: { es: 'Lo entiende y lo escribe.', en: 'Understands it and writes it up.' } },
+				{ name: 'n8n', text: { es: 'Orquesta los pasos.', en: 'Orchestrates the steps.' } },
+				{ name: 'Shopify', text: { es: 'El producto, creado en la tienda.', en: 'The product, created in the store.' } },
+			],
+			decisions: [
+				{
+					title: { es: 'No todo necesitaba automatizarse', en: 'Not everything needed automating' },
+					text: {
+						es: 'Lo repetitivo lo hace el sistema: clasifica, genera el título y la descripción, añade las etiquetas y crea el producto.',
+						en: 'The system does the repetitive part: it classifies, writes the title and description, adds the tags and creates the product.',
+					},
+				},
+				{
+					title: { es: 'Lo que necesita criterio, lo revisa él', en: 'What needs judgement, he reviews' },
+					text: {
+						es: 'Las fotos, el precio y todo lo que necesita criterio humano se quedan en manos del dueño de la tienda.',
+						en: 'The photos, the price and anything that needs human judgement stay with the store owner.',
+					},
+				},
+				{
+					title: { es: 'Empezar donde ya está', en: 'Start where he already is' },
+					text: {
+						es: 'Dar de alta un producto ya no empieza delante del ordenador: empieza con un mensaje desde el móvil.',
+						en: 'Adding a product no longer starts at the computer: it starts with a message from the phone.',
+					},
+				},
+			],
+			learned: [{ es: 'Automatizar más no siempre significa automatizar mejor.', en: 'Automating more doesn’t always mean automating better.' }],
+		},
 		web: {
 			tag: { es: 'Automatización e IA', en: 'Automation & AI' },
 			hover: { es: 'Del móvil a la tienda', en: 'From phone to store' },
-			action: 'case',
-			// La tienda aún no es pública: lleva al caso contado en felixcorcoran.es
-			url: { es: 'https://felixcorcoran.es/#trabajo', en: 'https://felixcorcoran.es/en#work' },
 			short: {
 				es: 'Tienda Shopify de cartas con altas desde el móvil.',
 				en: 'Shopify card store with products added by phone.',
@@ -260,7 +501,40 @@ export const projects: Project[] = [
 			},
 		],
 		stack: ['Node.js', 'GitHub Actions', 'Places API', 'Gemini API'],
-		// Repositorio privado: sin enlace
+		// Repositorio privado: sin enlace. El caso, con lo que ya está publicado
+		case: {
+			learned: [{ es: 'La IA explica bien los hechos; encontrarlos es trabajo del código.', en: 'AI explains facts well; finding them is the code’s job.' }],
+			problem: {
+				es: 'Encontrar negocios locales a los que escribir con algo concreto que decirles: un fallo que se pueda comprobar en su web o en su ficha de Google, no una impresión.',
+				en: 'Finding local businesses to write to with something concrete to say: an issue that can be verified on their website or their Google listing, not an impression.',
+			},
+			built: {
+				es: 'Una herramienta de uso interno que cada día busca negocios locales con un fallo comprobable y prepara a quién contactar y por qué. Se ejecuta sola con GitHub Actions.',
+				en: 'An internal tool that searches for local businesses with a verifiable issue every day and prepares who to contact and why. It runs on its own with GitHub Actions.',
+			},
+			flow: [
+				{ name: 'Places API', text: { es: 'Negocios locales y su ficha.', en: 'Local businesses and their listing.' } },
+				{ name: { es: 'Código', en: 'Code' }, text: { es: 'Comprueba los hechos.', en: 'Checks the facts.' } },
+				{ name: 'Gemini', text: { es: 'Solo los interpreta.', en: 'Only interprets them.' } },
+				{ name: { es: 'Lista', en: 'List' }, text: { es: 'A quién escribir y por qué.', en: 'Who to write to and why.' } },
+			],
+			decisions: [
+				{
+					title: { es: 'El código comprueba, la IA interpreta', en: 'Code checks, AI interprets' },
+					text: {
+						es: 'Los hechos los comprueba el código. Gemini solo los interpreta: nunca decide por su cuenta que algo está mal.',
+						en: 'The code checks the facts. Gemini only interprets them: it never decides on its own that something is wrong.',
+					},
+				},
+				{
+					title: { es: 'Cuotas bajo control', en: 'Quotas under control' },
+					text: {
+						es: 'Las llamadas a Places y a Gemini se miden para no salirse de las cuotas de las APIs.',
+						en: 'Calls to Places and Gemini are metered to stay within the APIs’ quotas.',
+					},
+				},
+			],
+		},
 		web: { tag: { es: 'Automatización e IA', en: 'Automation & AI' }, mark: '◎', image: 'radar' },
 	},
 	{
@@ -278,6 +552,59 @@ export const projects: Project[] = [
 			},
 		],
 		stack: ['PHP (MVC)', 'MySQL', 'Gemini API', 'JavaScript'],
+		// Sacado de kaloAI/README.md
+		case: {
+			learned: [{ es: 'Las limitaciones del hosting también son requisitos.', en: 'Hosting limits are requirements too.' }],
+			problem: {
+				es: 'Planificar comidas según calorías, objetivos e intolerancias lleva tiempo, y con alergias no basta con «casi»: una receta que incluya un alimento prohibido no sirve. Y quien acompaña a un paciente, el nutricionista, necesita ver cómo va sin entrar en su cuenta.',
+				en: 'Planning meals around calories, goals and intolerances takes time, and with allergies “almost” isn’t enough: a recipe with a forbidden food is useless. And the person supporting a patient, the nutritionist, needs to see how it’s going without logging into their account.',
+			},
+			built: {
+				es: 'Una plataforma de nutrición con tres roles: usuario, nutricionista y administración. Gemini genera recetas a partir del perfil, de lo ya planificado ese día y del inventario, y puede rellenar la semana en una sola llamada sin pasarse del objetivo de calorías. Plan por semanas, lo comido frente a lo planificado, lista de la compra en PDF o compartida con un enlace, y la despensa a partir de una foto del tique. Se instala como app en el móvil.',
+				en: 'A nutrition platform with three roles: user, nutritionist and admin. Gemini generates recipes from the profile, what’s already planned that day and the inventory, and can fill the week in a single call without going over the calorie target. Week-by-week plans, what was eaten versus what was planned, a shopping list as a PDF or shared by link, and the pantry from a photo of the receipt. It installs as an app on the phone.',
+			},
+			decisions: [
+				{
+					title: { es: 'Las alergias, dos veces', en: 'Allergies, checked twice' },
+					text: {
+						es: 'Van en el prompt y, además, el servidor revisa la receta que devuelve la IA: si incluye un alimento prohibido, la descarta y pide otra.',
+						en: 'They go in the prompt and the server also checks the recipe the AI returns: if it includes a forbidden food, it is discarded and another is requested.',
+					},
+				},
+				{
+					title: { es: 'Un hosting sin tareas programadas', en: 'A host with no scheduled jobs' },
+					text: {
+						es: 'InfinityFree no tiene cron y bloquea las peticiones que no vienen de un navegador. El resumen semanal por correo sale de las visitas: a partir del lunes, cada visita envía unos pocos cuando ya ha respondido.',
+						en: 'InfinityFree has no cron and blocks requests that don’t come from a browser. The weekly email summary goes out from visits: from Monday on, each visit sends a few after it has already responded.',
+					},
+				},
+				{
+					title: { es: 'Migraciones desde la propia web', en: 'Migrations from the site itself' },
+					text: {
+						es: 'Como no se puede conectar a MySQL desde fuera, la web aplica las migraciones en la primera visita tras el despliegue. Cada una, una sola vez; si una falla, se registra y la web sigue funcionando.',
+						en: 'Since MySQL can’t be reached from outside, the site applies migrations on the first visit after a deploy. Each one runs once; if one fails, it is logged and the site keeps working.',
+					},
+				},
+				{
+					title: { es: 'Datos personales fuera de la caché', en: 'Personal data kept out of the cache' },
+					text: {
+						es: 'El service worker solo guarda estilos, scripts e iconos, nunca páginas con datos personales. La foto del tique se reduce en el navegador y no se guarda.',
+						en: 'The service worker only caches styles, scripts and icons, never pages with personal data. The receipt photo is shrunk in the browser and never stored.',
+					},
+				},
+				{
+					title: { es: 'Seguridad en un único punto', en: 'Security in a single place' },
+					text: {
+						es: 'Token CSRF en todo POST, comprobado en un solo sitio; las acciones que cambian datos, solo por POST; y cada consulta filtrada por el usuario dueño de los datos.',
+						en: 'A CSRF token on every POST, checked in one place; actions that change data only via POST; and every query filtered by the user who owns the data.',
+					},
+				},
+			],
+			facts: [
+				{ value: '3', label: { es: 'roles con su propio panel', en: 'roles with their own panel' } },
+				{ value: 'PHP 8', label: { es: 'sin framework, con PHPUnit', en: 'no framework, with PHPUnit' } },
+			],
+		},
 		web: {
 			tag: { es: 'Full Stack e IA', en: 'Full Stack & AI' },
 			hover: { es: 'Plataforma IA', en: 'AI Platform' },
@@ -289,7 +616,7 @@ export const projects: Project[] = [
 	},
 	{
 		name: 'felixcorcoran.es',
-		// Web personal: en la web sí, en el CV no (no cabe en una página y suma poco)
+		// Ni en la web ni en el CV
 		cv: false,
 		url: 'https://felixcorcoran.es',
 		repo: 'https://github.com/felixcorcoran/felixcorcoran-landing',
@@ -304,14 +631,8 @@ export const projects: Project[] = [
 			},
 		],
 		stack: ['Astro', 'GSAP', 'Three.js', 'GLSL'],
-		web: {
-			tag: { es: 'Web y WebGL', en: 'Web & WebGL' },
-			hover: { es: 'Web propia', en: 'Personal website' },
-			action: 'visit',
-			url: { es: 'https://felixcorcoran.es', en: 'https://felixcorcoran.es/en' },
-			mark: 'fc',
-			image: 'felixcorcoran',
-		},
+		// Sin `web`: la web de servicios no sale en el portfolio (el propio
+		// portfolio ya enseña el frontend)
 	},
 	{
 		name: 'Portfolio',
