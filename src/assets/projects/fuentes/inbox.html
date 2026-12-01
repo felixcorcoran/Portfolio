@@ -1,0 +1,174 @@
+<!--
+  Imagen de Inbox Agent en Mis trabajos (src/assets/projects/inbox.jpg e inbox-en.jpg).
+  Se renderiza a 1200x750 con deviceScaleFactor 2 (2400x1500): ?lang=es o ?lang=en.
+  Colores y tipografía de inbox-agent (paleta stone de Tailwind, verde de «aprobado»).
+-->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #fafaf9; --surface: #f0efed; --fg: #1c1917; --muted: #57534e; --soft: #78716c;
+    --line: #d6d3d1; --ok: #15803d; --ok-soft: #dcfce7;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 750px; overflow: hidden; }
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; color: var(--fg);
+    background:
+      radial-gradient(60% 70% at 78% 52%, #efe9df 0%, rgb(239 233 223 / 0) 70%),
+      radial-gradient(40% 50% at 8% 100%, #eeece8 0%, rgb(238 236 232 / 0) 70%),
+      var(--bg);
+    position: relative; -webkit-font-smoothing: antialiased;
+  }
+  /* Rejilla de puntos muy suave, que se desvanece */
+  body::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgb(28 25 23 / .09) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(70% 80% at 72% 50%, #000 0%, transparent 75%);
+  }
+  .brand { position: absolute; left: 72px; top: 60px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 21px; letter-spacing: -.01em; }
+  .brand i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 5px rgb(21 128 61 / .14); }
+
+  .copy { position: absolute; left: 72px; top: 196px; width: 560px; }
+  h1 {
+    font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 600;
+    font-size: 96px; line-height: .96; letter-spacing: -.048em;
+  }
+  h1 em { font-style: normal; position: relative; white-space: nowrap; }
+  h1 em::after {
+    content: ''; position: absolute; left: -2px; right: -4px; bottom: .06em; height: .2em; z-index: -1;
+    background: #bbf7d0; border-radius: 3px;
+  }
+  .sub { margin-top: 40px; display: flex; flex-direction: column; gap: 12px; font-size: 22px; color: var(--muted); letter-spacing: -.01em; }
+  .sub p { display: flex; align-items: center; gap: 12px; }
+  .sub b { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+  .sub .a b { background: var(--surface); color: var(--fg); border: 1px solid var(--line); }
+  .sub .b b { background: var(--fg); color: var(--bg); }
+  .sub .b { color: var(--fg); font-weight: 500; }
+
+  .foot { position: absolute; left: 72px; bottom: 56px; font-size: 15px; color: var(--soft); letter-spacing: .01em; }
+
+  /* ---- La escena ---- */
+  .scene { position: absolute; left: 640px; top: 0; width: 520px; height: 750px; }
+  .bubble {
+    position: absolute; right: 0; top: 116px; width: 380px;
+    background: var(--fg); color: #f5f5f4; padding: 20px 22px 16px; border-radius: 24px 24px 6px 24px;
+    font-size: 18px; line-height: 1.4; letter-spacing: -.005em;
+    box-shadow: 0 24px 50px -24px rgb(28 25 23 / .5);
+  }
+  .bubble small { display: block; margin-top: 10px; text-align: right; font-size: 13px; color: #a8a29e; }
+  .who { position: absolute; right: 392px; top: 174px; width: 44px; height: 44px; border-radius: 50%; background: #e7e5e4; display: grid; place-items: center; font-weight: 600; font-size: 17px; color: var(--muted); border: 1px solid var(--line); }
+
+  .card {
+    position: absolute; left: 0; top: 272px; width: 470px;
+    background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 24px 26px 24px;
+    box-shadow: 0 50px 90px -40px rgb(28 25 23 / .35), 0 12px 24px -16px rgb(28 25 23 / .15);
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .card-head h3 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 9px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 13px; font-weight: 600; }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  .reply { margin-top: 16px; font-size: 17px; line-height: 1.5; color: #292524; }
+  .reply mark { background: none; color: var(--fg); font-weight: 600; }
+  .row { margin-top: 18px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface); }
+  .row svg { width: 22px; height: 22px; flex: none; }
+  .row div { font-size: 14px; color: var(--muted); line-height: 1.35; }
+  .row div b { display: block; color: var(--fg); font-weight: 600; font-size: 15px; }
+  .quote { margin-top: 12px; font-size: 13.5px; color: var(--soft); line-height: 1.45; padding-left: 12px; border-left: 2px solid var(--line); }
+  .actions { margin-top: 20px; display: flex; gap: 10px; align-items: center; }
+  .btn { height: 44px; padding: 0 18px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; border: 1px solid var(--line); color: var(--fg); background: #fff; white-space: nowrap; }
+  .btn.dark { background: var(--fg); border-color: var(--fg); color: #fafaf9; box-shadow: 0 0 0 5px rgb(28 25 23 / .08); }
+
+  .cursor { position: absolute; left: 196px; top: 556px; width: 30px; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .25)); }
+
+  .toast {
+    position: absolute; right: -14px; top: 580px; display: flex; align-items: center; gap: 12px;
+    background: #fff; border: 1px solid #bbf7d0; border-radius: 16px; padding: 12px 18px 12px 12px;
+    box-shadow: 0 30px 60px -30px rgb(21 128 61 / .45), 0 8px 18px -12px rgb(28 25 23 / .2);
+    font-size: 15px; font-weight: 600; color: var(--fg);
+  }
+  .toast .ic { width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--ok); display: grid; place-items: center; }
+  .toast .ic svg { width: 16px; height: 16px; }
+  .toast small { display: block; font-size: 13px; font-weight: 500; color: var(--soft); }
+</style>
+</head>
+<body>
+  <div class="brand"><i></i>inbox-agent</div>
+
+  <div class="copy">
+    <h1 data-t="h1"></h1>
+    <div class="sub">
+      <p class="a"><b>1</b><span data-t="s1"></span></p>
+      <p class="b"><b>2</b><span data-t="s2"></span></p>
+    </div>
+  </div>
+  <p class="foot" data-t="foot"></p>
+
+  <div class="scene">
+    <div class="who">L</div>
+    <div class="bubble"><span data-t="msg"></span><small data-t="time"></small></div>
+
+    <div class="card">
+      <div class="card-head"><h3 data-t="cardTitle"></h3><span class="pill"><i></i><span data-t="ready"></span></span></div>
+      <p class="reply" data-t="reply"></p>
+      <div class="row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1c1917" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4" stroke="#15803d"/></svg>
+        <div><span data-t="bookLabel"></span><b data-t="booking"></b></div>
+      </div>
+      <p class="quote" data-t="quote"></p>
+      <div class="actions"><span class="btn dark" data-t="approve"></span><span class="btn" data-t="other"></span></div>
+    </div>
+
+    <svg class="cursor" viewBox="0 0 24 30"><path d="M2 2v22l6.2-5.6 4 9.2 4-1.8-4-9H21z" fill="#fff" stroke="#1c1917" stroke-width="1.6" stroke-linejoin="round"/></svg>
+
+    <div class="toast"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg></span><div><span data-t="sent"></span><small data-t="sentSub"></small></div></div>
+  </div>
+
+<script>
+  const T = {
+    es: {
+      h1: 'La respuesta,<br>ya <em>preparada.</em>',
+      s1: 'La IA la escribe con tus datos.',
+      s2: 'Tú decides si sale.',
+      foot: 'Recepción con IA para pequeños negocios',
+      msg: 'Hola, ¿cuánto cuesta un corte y tenéis hueco mañana por la tarde?',
+      time: 'Lucía · 20:00',
+      cardTitle: 'Respuesta preparada',
+      ready: 'Lista para aprobar',
+      reply: '¡Hola Lucía! El corte cuesta <mark>18 €</mark>. Mañana a las <mark>17:00</mark> tienes hueco con Javi. ¡Te esperamos!',
+      bookLabel: 'Al aprobar, se reservará',
+      booking: 'Corte con Javi · martes, 17:00',
+      quote: 'Sacado de tus servicios y de los huecos libres',
+      approve: 'Aprobar, enviar y reservar',
+      other: 'Otra respuesta',
+      sent: 'Enviada y reservada',
+      sentSub: 'Cita en la agenda',
+    },
+    en: {
+      h1: 'The reply,<br>already <em>written.</em>',
+      s1: 'AI drafts it with your business’s facts.',
+      s2: 'You decide if it goes out.',
+      foot: 'An AI front desk for small businesses',
+      msg: 'Hi, how much is a haircut and do you have anything tomorrow afternoon?',
+      time: 'Lucía · 8:00 pm',
+      cardTitle: 'Drafted reply',
+      ready: 'Ready to approve',
+      reply: 'Hi Lucía! A haircut is <mark>€18</mark>. Tomorrow at <mark>5:00 pm</mark> Javi has a free slot. See you then!',
+      bookLabel: 'On approval, it will book',
+      booking: 'Haircut with Javi · Tue, 5:00 pm',
+      quote: 'Taken from your services and free slots',
+      approve: 'Approve, send & book',
+      other: 'Another reply',
+      sent: 'Sent and booked',
+      sentSub: 'Added to the calendar',
+    },
+  };
+  const lang = new URLSearchParams(location.search).get('lang') || 'es';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = T[lang][el.dataset.t]; });
+</script>
+</body>
+</html>
