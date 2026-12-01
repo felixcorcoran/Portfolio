@@ -248,8 +248,19 @@ function start() {
             scrollTrigger: {
                 trigger: pin, start: 'center center', end: () => `+=${distance() * 1.15}`,
                 pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
-                // Al soltar, se queda con una tarjeta centrada
-                snap: { snapTo: 1 / Math.max(cards.length - 1, 1), duration: { min: 0.2, max: 0.5 }, delay: 0.08, ease: 'power2.inOut' },
+                // Al soltar, vuelve a centrar la tarjeta más cercana: solo cambia de
+                // tarjeta si ya se ha pasado más de la mitad hacia la siguiente (o
+                // la anterior). Sin dirección ni inercia: por defecto GSAP salta a
+                // la siguiente en el sentido del último movimiento, por poco que sea
+                snap: {
+                    snapTo: (_value: number, self?: ScrollTrigger) => {
+                        const steps = Math.max(cards.length - 1, 1);
+                        return Math.round((self?.progress ?? _value) * steps) / steps;
+                    },
+                    directional: false,
+                    inertia: false,
+                    duration: { min: 0.2, max: 0.5 }, delay: 0.12, ease: 'power2.inOut',
+                },
                 onRefresh: paint,
                 onUpdate: (self) => {
                     const i = Math.round(self.progress * (cards.length - 1));
