@@ -1,0 +1,149 @@
+<!--
+  Imagen de subvenciones en Mis trabajos (src/assets/projects/subvenciones.jpg y subvenciones-en.jpg).
+  Se renderiza a 1200x750 con deviceScaleFactor 2 (2400x1500): ?lang=es o ?lang=en.
+  Las fuentes se cargan desde node_modules del portfolio (rutas file:// absolutas: ajústalas a tu equipo).
+-->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Sora'; font-weight: 300; src: url(file:///home/user/Portfolio/node_modules/@fontsource/sora/files/sora-latin-300-normal.woff2); }
+  @font-face { font-family: 'Sora'; font-weight: 400; src: url(file:///home/user/Portfolio/node_modules/@fontsource/sora/files/sora-latin-400-normal.woff2); }
+  @font-face { font-family: 'Sora'; font-weight: 500; src: url(file:///home/user/Portfolio/node_modules/@fontsource/sora/files/sora-latin-500-normal.woff2); }
+  @font-face { font-family: 'Sora'; font-weight: 600; src: url(file:///home/user/Portfolio/node_modules/@fontsource/sora/files/sora-latin-600-normal.woff2); }
+  :root {
+    --bg: #FAF9F6; --text: #171717; --muted: #6B6B6B; --accent: #F28C7A; --accent-soft: #FFD6CC; --accent-text: #C2513C;
+    --ok: #3f8f5f; --warn: #d49a2a; --warn-text: #b07d16; --no: #8a8580; --rule: rgb(23 23 23 / .1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 750px; overflow: hidden; }
+  body {
+    font-family: 'Sora', 'Inter', sans-serif; color: var(--text); position: relative; -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(55% 60% at 100% 100%, rgb(255 214 204 / .75) 0%, rgb(255 214 204 / 0) 70%),
+      radial-gradient(35% 40% at 0% 0%, rgb(255 214 204 / .25) 0%, rgb(255 214 204 / 0) 70%),
+      var(--bg);
+  }
+  /* Papel con grano, como la web */
+  body::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .12;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='discrete' tableValues='0 1'/%3E%3CfeFuncG type='discrete' tableValues='0 1'/%3E%3CfeFuncB type='discrete' tableValues='0 1'/%3E%3CfeFuncA type='table' tableValues='1 0 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .brand { position: absolute; left: 72px; top: 60px; font-size: 22px; letter-spacing: -.01em; font-weight: 300; }
+  .brand b { font-weight: 600; }
+
+  .copy { position: absolute; left: 72px; top: 178px; width: 560px; }
+  .kicker { font-size: 14px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 12px; }
+  .kicker i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px rgb(242 140 122 / .2); }
+  h1 { margin-top: 26px; font-size: 76px; line-height: 1.02; letter-spacing: -.045em; font-weight: 500; }
+  h1 em { font-style: normal; position: relative; white-space: nowrap; }
+  h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: .02em; height: 3px; background: var(--accent); border-radius: 2px; }
+  .sub { margin-top: 30px; font-size: 20px; line-height: 1.5; color: var(--muted); font-weight: 300; max-width: 470px; }
+  .foot { position: absolute; left: 72px; bottom: 56px; font-size: 15px; color: var(--muted); font-weight: 300; }
+
+  /* ---- Las ayudas ---- */
+  .list { position: absolute; left: 676px; top: 100px; width: 456px; display: flex; flex-direction: column; gap: 12px; }
+  .profile { align-self: flex-start; display: inline-flex; gap: 10px; align-items: center; padding: 9px 16px 9px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--rule); font-size: 14px; color: var(--muted); box-shadow: 0 10px 24px -16px rgb(23 23 23 / .3); }
+  .profile b { color: var(--text); font-weight: 600; }
+  .profile svg { width: 18px; height: 18px; }
+  .grant {
+    --c: var(--ok); position: relative; background: #fff; border: 1px solid var(--rule); border-radius: 18px; padding: 15px 20px 15px 24px;
+    box-shadow: 0 30px 60px -36px rgb(23 23 23 / .35);
+  }
+  .grant::before { content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
+  .grant.warn { --c: var(--warn); }
+  .grant.no { --c: var(--no); opacity: .62; transform: scale(.97); transform-origin: left center; box-shadow: none; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--c); }
+  .grant.warn .status { color: var(--warn-text); }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .grant h3 { margin-top: 8px; font-size: 16px; line-height: 1.3; font-weight: 600; letter-spacing: -.015em; }
+  .meta { margin-top: 8px; display: flex; gap: 16px; font-size: 13px; color: var(--muted); }
+  .meta b { color: var(--text); font-weight: 500; }
+  .why { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--rule); font-size: 13px; color: var(--muted); }
+  .why::before { content: '→ '; color: var(--c); }
+
+  .mail {
+    position: absolute; right: 30px; bottom: 30px; display: flex; gap: 14px; align-items: center;
+    background: var(--text); color: #EEEBE5; border-radius: 16px; padding: 14px 20px 14px 14px;
+    box-shadow: 0 30px 60px -30px rgb(23 23 23 / .6); transform: rotate(-2deg);
+  }
+  .mail .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; }
+  .mail .ic svg { width: 20px; height: 20px; }
+  .mail b { display: block; font-size: 15px; font-weight: 600; }
+  .mail small { font-size: 13px; color: #A39F98; }
+</style>
+</head>
+<body>
+  <div class="brand">felix<b>corcoran</b></div>
+
+  <div class="copy">
+    <p class="kicker"><i></i><span data-t="kicker"></span></p>
+    <h1 data-t="h1"></h1>
+    <p class="sub" data-t="sub"></p>
+  </div>
+  <p class="foot" data-t="foot"></p>
+
+  <div class="list">
+    <span class="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg>
+      <span data-t="profile"></span>
+    </span>
+    <article class="grant">
+      <span class="status"><i></i><span data-t="ok"></span></span>
+      <h3>Ayudas a la contratación Talento Joven · Cámara de Comercio de Málaga</h3>
+      <p class="meta"><span data-t="budget1"></span><span data-t="deadline"></span></p>
+      <p class="why" data-t="why1"></p>
+    </article>
+    <article class="grant warn">
+      <span class="status"><i></i><span data-t="warn"></span></span>
+      <h3>Ayudas a la contratación Talento 45+ · Cámara de Comercio de Málaga</h3>
+      <p class="why" data-t="why2"></p>
+    </article>
+    <article class="grant no">
+      <span class="status"><i></i><span data-t="no"></span></span>
+      <h3>Ayuda a Emprendedores 2026 · Diputación de León</h3>
+      <p class="why" data-t="why3"></p>
+    </article>
+  </div>
+
+  <div class="mail">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span>
+    <div><b data-t="mail"></b><small data-t="mailSub"></small></div>
+  </div>
+
+<script>
+  const T = {
+    es: {
+      kicker: 'Radar de subvenciones',
+      h1: 'Cada mañana, las ayudas que <em>puedes pedir.</em>',
+      sub: 'Lee las convocatorias nuevas de toda España y te dice a cuáles puede optar tu negocio, con sus motivos.',
+      foot: 'subvenciones.felixcorcoran.es',
+      profile: 'Tu negocio: <b>hostelería en Málaga</b>',
+      ok: 'Puedes pedirla', warn: 'Revisa', no: 'No encaja',
+      budget1: 'Presupuesto <b>50.000 €</b>', deadline: 'Hasta el <b>31 dic</b>',
+      why1: 'Málaga y cualquier sector: encaja con tu negocio',
+      why2: 'Las bases no dicen qué plantilla piden',
+      why3: 'Solo para negocios de la provincia de León',
+      mail: '3 ayudas nuevas hoy', mailSub: 'Te avisamos por email cada mañana',
+    },
+    en: {
+      kicker: 'Grants radar',
+      h1: 'Every morning, the grants you <em>can apply for.</em>',
+      sub: 'It reads every new grant call in Spain and tells you which ones your business qualifies for, and why.',
+      foot: 'subvenciones.felixcorcoran.es',
+      profile: 'Your business: <b>hospitality in Málaga</b>',
+      ok: 'You can apply', warn: 'Check', no: 'Doesn’t fit',
+      budget1: 'Budget <b>€50,000</b>', deadline: 'Until <b>31 Dec</b>',
+      why1: 'Málaga, any sector: it fits your business',
+      why2: 'The terms don’t say what headcount they require',
+      why3: 'Only for businesses in the province of León',
+      mail: '3 new grants today', mailSub: 'Emailed to you every morning',
+    },
+  };
+  const lang = new URLSearchParams(location.search).get('lang') || 'es';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = T[lang][el.dataset.t]; });
+</script>
+</body>
+</html>
