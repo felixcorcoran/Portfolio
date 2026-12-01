@@ -375,8 +375,8 @@ export const projects: Project[] = [
 				en: 'A small business (a hair salon, a nail studio, a renovation company) answers the same questions all day: prices, opening hours, “anything free on Thursday afternoon?”. It replies late because it’s busy working, and the customer goes elsewhere. But a chatbot that answers on its own doesn’t work either: a wrong price or two bookings at the same time cost more than a slow reply.',
 			},
 			built: {
-				es: 'Una recepción con IA. El cliente escribe desde un chat en la web del negocio; un agente prepara la respuesta con los datos del propio negocio (servicios, precios, horario, huecos libres y notas) y, si piden cita, la propone. En la bandeja, el dueño ve el borrador con la nota de la que saca cada dato y los pasos que siguió, y lo aprueba, lo edita o lo rechaza. Nada llega al cliente ni se reserva nada hasta que una persona lo aprueba. Varios negocios en la misma aplicación, con equipo e invitaciones, y una demo pública que crea una peluquería de prueba para cada visitante.',
-				en: 'An AI front desk. The customer writes from a chat widget on the business’s website; an agent drafts the reply using the business’s own facts (services, prices, opening hours, free slots and notes) and, if they ask for an appointment, proposes one. In the inbox, the owner sees the draft with the note behind each fact and the steps it took, and approves, edits or rejects it. Nothing reaches the customer and nothing is booked until a person approves it. Several businesses in one app, with teams and invitations, and a public demo that creates a sandbox salon for each visitor.',
+				es: 'Una recepción con IA. El cliente escribe desde un chat en la web del negocio; un agente prepara la respuesta con los datos del propio negocio (servicios, precios, horario, huecos libres y notas) y, si piden cita, la propone. En la bandeja, el dueño ve el borrador con la nota de la que saca cada dato y los pasos que siguió, y lo aprueba, lo edita o lo rechaza. Nada llega al cliente ni se reserva nada hasta que una persona lo aprueba. Varios negocios en la misma aplicación, con equipo e invitaciones, y una demo pública que crea una peluquería de prueba para cada visitante. La interfaz está en español e inglés, y el asistente contesta en el idioma del cliente aunque los datos del negocio estén en otro. Tiene también un plan Pro con Stripe en modo de prueba, que solo se activa cuando llega el aviso firmado de Stripe.',
+				en: 'An AI front desk. The customer writes from a chat widget on the business’s website; an agent drafts the reply using the business’s own facts (services, prices, opening hours, free slots and notes) and, if they ask for an appointment, proposes one. In the inbox, the owner sees the draft with the note behind each fact and the steps it took, and approves, edits or rejects it. Nothing reaches the customer and nothing is booked until a person approves it. Several businesses in one app, with teams and invitations, and a public demo that creates a sandbox salon for each visitor. The interface is in Spanish and English, and the assistant replies in the customer’s language even when the business’s data is in another. There is also a Pro plan with Stripe in test mode, which only turns on when Stripe’s signed notice arrives.',
 			},
 			flow: [
 				{ name: { es: 'Chat', en: 'Chat' }, text: { es: 'El cliente escribe desde la web.', en: 'The customer writes from the website.' } },
@@ -388,8 +388,8 @@ export const projects: Project[] = [
 				{
 					title: { es: 'La IA propone, una persona aprueba', en: 'The AI proposes, a person approves' },
 					text: {
-						es: 'Las herramientas del agente solo leen: buscar en las notas, ver los servicios, consultar huecos y proponer una cita. Lo único que cambia algo es la aprobación. Lo peor que puede hacer un mensaje malicioso es un mal borrador que alguien rechaza.',
-						en: 'The agent’s tools only read: search the notes, list services, check availability and propose a booking. The only thing that changes anything is approval. The worst a malicious message can do is a bad draft someone rejects.',
+						es: 'Las herramientas del agente solo leen: buscar en las notas, consultar huecos y proponer una cita; los servicios ya van en sus instrucciones. Lo único que cambia algo es la aprobación. Lo peor que puede hacer un mensaje malicioso es un mal borrador que alguien rechaza.',
+						en: 'The agent’s tools only read: search the notes, check availability and propose a booking; the services come in its instructions. The only thing that changes anything is approval. The worst a malicious message can do is a bad draft someone rejects.',
 					},
 				},
 				{
@@ -402,15 +402,15 @@ export const projects: Project[] = [
 				{
 					title: { es: 'Cada negocio, aislado en la base de datos', en: 'Each business, isolated in the database' },
 					text: {
-						es: 'Todas las tablas llevan seguridad a nivel de fila (RLS) y claves compuestas, para que una fila no pueda apuntar a la de otro negocio ni por error. Las pruebas lo comprueban en todas las tablas y rutas.',
-						en: 'Every table has row-level security (RLS) and composite keys, so a row can’t point at another business’s, even by mistake. Tests check it on every table and route.',
+						es: 'Todas las tablas con datos de un negocio llevan seguridad a nivel de fila (RLS) y claves compuestas, para que una fila no pueda apuntar a la de otro negocio ni por error. Las pruebas lo comprueban en todas las tablas y rutas.',
+						en: 'Every table holding a business’s data has row-level security (RLS) and composite keys, so a row can’t point at another business’s, even by mistake. Tests check it on every table and route.',
 					},
 				},
 				{
 					title: { es: 'Sin framework de agentes', en: 'No agent framework' },
 					text: {
-						es: 'El bucle es código propio: como mucho cuatro rondas de herramientas y 30 segundos. El modelo va detrás de un puerto con la API compatible con OpenAI: hoy Gemini, mañana Claude u OpenAI sin tocar el resto.',
-						en: 'The loop is plain code: at most four rounds of tools and 30 seconds. The model sits behind a port using the OpenAI-compatible API: Gemini today, Claude or OpenAI tomorrow without touching the rest.',
+						es: 'El bucle es código propio: como mucho cinco rondas de herramientas y 30 segundos. El modelo va detrás de un puerto con la API compatible con OpenAI: hoy Gemini, mañana Claude u OpenAI sin tocar el resto.',
+						en: 'The loop is plain code: at most five rounds of tools and 30 seconds. The model sits behind a port using the OpenAI-compatible API: Gemini today, Claude or OpenAI tomorrow without touching the rest.',
 					},
 				},
 				{
@@ -423,15 +423,15 @@ export const projects: Project[] = [
 				{
 					title: { es: 'Coste casi cero y acotado', en: 'Near-zero, bounded cost' },
 					text: {
-						es: 'Todo funciona con planes gratuitos y sin tarjeta. La única clave de pago, la de Gemini en la demo, tiene un tope de 300 respuestas al día en total; si se acaba un cupo, la función se para con un aviso claro.',
-						en: 'Everything runs on free tiers with no card. The one paid key, the demo’s Gemini key, is capped at 300 replies a day in total; if a quota runs out, the feature stops with a clear message.',
+						es: 'Todo funciona con planes gratuitos y sin tarjeta. La única clave de pago, la de Gemini en la demo, tiene un tope de 300 respuestas al día en total; si se acaba un cupo, la función se para con un aviso claro. Cada respuesta gasta alrededor de un 25 % menos de tokens que en la primera versión, con las mismas evaluaciones en verde.',
+						en: 'Everything runs on free tiers with no card. The one paid key, the demo’s Gemini key, is capped at 300 replies a day in total; if a quota runs out, the feature stops with a clear message. Each reply uses about 25% fewer tokens than in the first version, with the same evals passing.',
 					},
 				},
 			],
 			facts: [
 				{ value: '18', label: { es: 'decisiones documentadas', en: 'documented decisions' } },
-				{ value: '11', label: { es: 'escenarios para evaluar al agente', en: 'scenarios to evaluate the agent' } },
-				{ value: '4', label: { es: 'herramientas, todas de solo lectura', en: 'tools, all read-only' } },
+				{ value: '12', label: { es: 'escenarios para evaluar al agente', en: 'scenarios to evaluate the agent' } },
+				{ value: '3', label: { es: 'herramientas, todas de solo lectura', en: 'tools, all read-only' } },
 			],
 			learned: [
 				{
