@@ -450,6 +450,97 @@ export const projects: Project[] = [
 		},
 	},
 	{
+		name: 'plazos',
+		url: 'https://felixcorcoran.github.io/plazos/',
+		// Fuera del CV de momento: con él no cabe en una página
+		cv: false,
+		repo: 'https://github.com/felixcorcoran/plazos',
+		summary: {
+			es: 'Librería de código abierto que calcula cuándo vence un plazo legal en España y explica cada día, con su fuente en el BOE.',
+			en: 'Open-source library that works out when a legal deadline in Spain runs out and explains every day, citing the BOE.',
+		},
+		highlights: [
+			{
+				es: 'Publicada en npm y PyPI: TypeScript y Python con las mismas pruebas, calendarios oficiales revisados y una calculadora web.',
+				en: 'Published on npm and PyPI: TypeScript and Python passing the same tests, reviewed official calendars and a web calculator.',
+			},
+		],
+		stack: ['TypeScript', 'Python', 'GitHub Actions', 'npm · PyPI'],
+		// Sacado de plazos/README.md, docs/diseno.md y docs/decisiones/0001 a 0009
+		case: {
+			problem: {
+				es: '«Diez días hábiles» parece fácil de contar y no lo es. Se saltan sábados, domingos y festivos, pero ¿cuáles? Los nacionales, los de la comunidad y los del municipio; si el interesado vive en un sitio y el órgano está en otro, los de los dos. Un mes se cuenta de fecha a fecha, salvo que el mes de vencimiento no tenga ese día, y en un juzgado agosto no cuenta. Gestorías y despachos lo hacen a mano o con hojas de cálculo, y las librerías de festivos dicen qué días son festivos, pero no calculan plazos.',
+				en: '“Ten business days” looks easy to count and isn’t. Saturdays, Sundays and holidays are skipped, but which holidays? National, regional and local ones; if the person lives in one place and the authority sits in another, both. A month runs date to date, unless the final month has no such day, and in court August doesn’t count. Agencies and law firms do it by hand or in spreadsheets, and holiday libraries say which days are holidays but don’t work out deadlines.',
+			},
+			built: {
+				es: 'Una librería para TypeScript y Python, sin dependencias, que aplica las reglas de la Ley 39/2015 (administrativo) y de la Ley de Enjuiciamiento Civil: días hábiles y naturales, meses y años, varios territorios a la vez, islas de Canarias, municipios y registro electrónico. Lleva dentro los calendarios oficiales de 2024 a 2027, sacados del BOE y revisados día a día. Cada resultado explica qué días ha contado y cuáles ha saltado, con el artículo o la referencia del BOE, igual palabra por palabra en los dos lenguajes. Tiene además un comando para la terminal y una calculadora web que comparte el cálculo con un enlace y lo añade al calendario.',
+				en: 'A library for TypeScript and Python, with no dependencies, that applies the rules of Ley 39/2015 (administrative) and the Civil Procedure Act: business and calendar days, months and years, several territories at once, Canary islands, municipalities and electronic filing. It ships the official calendars for 2024 to 2027, taken from the BOE and checked day by day. Every result explains which days it counted and which it skipped, citing the article or the BOE reference, word for word the same in both languages. There is also a command-line tool and a web calculator that shares a result as a link and adds it to your calendar.',
+			},
+			flow: [
+				{ name: 'BOE', text: { es: 'La resolución anual de días inhábiles.', en: 'The yearly resolution of non-working days.' } },
+				{ name: { es: 'Lector', en: 'Reader' }, text: { es: 'La convierte en datos y propone un PR.', en: 'Turns it into data and opens a PR.' } },
+				{ name: { es: 'Revisión', en: 'Review' }, text: { es: 'Una persona la contrasta con el BOE.', en: 'A person checks it against the BOE.' } },
+				{ name: { es: 'Cálculo', en: 'Calculation' }, text: { es: 'El vencimiento, con cada día explicado.', en: 'The due date, with every day explained.' } },
+			],
+			decisions: [
+				{
+					title: { es: 'Los datos salen del BOE y nunca se suponen', en: 'The data comes from the BOE and is never assumed' },
+					text: {
+						es: 'Cada día inhábil guarda la referencia de la resolución de la que sale. Si se pide un año sin calendario publicado, la librería da un error claro: calcular como si no hubiera festivos daría una fecha equivocada que nadie notaría.',
+						en: 'Every non-working day keeps the reference of the resolution it comes from. Asking for a year with no published calendar is a clear error: counting as if there were no holidays would give a wrong date nobody would notice.',
+					},
+				},
+				{
+					title: { es: 'Dos lenguajes, una batería de pruebas', en: 'Two languages, one test suite' },
+					text: {
+						es: 'TypeScript y Python leen los mismos casos en JSON: plazos contados a mano, errores, explicaciones completas y la salida del comando. Un caso nuevo se escribe una vez y prueba las dos implementaciones.',
+						en: 'TypeScript and Python read the same JSON cases: deadlines counted by hand, errors, full explanations and the command’s output. A new case is written once and tests both implementations.',
+					},
+				},
+				{
+					title: { es: 'Sin régimen por defecto', en: 'No default regime' },
+					text: {
+						es: 'Administrativo o procesal civil hay que decirlo siempre. Un valor por defecto haría que un plazo judicial contara agosto sin que nadie se diera cuenta.',
+						en: 'Administrative or civil procedure must always be stated. A default would let a court deadline count August without anyone noticing.',
+					},
+				},
+				{
+					title: { es: 'Fechas sin hora ni zona', en: 'Dates without time or zone' },
+					text: {
+						es: 'Las fechas son texto «AAAA-MM-DD» convertido a número de día, sin hora ni zona horaria: el mismo plazo da lo mismo en cualquier zona horaria y en los dos lenguajes.',
+						en: 'Dates are “YYYY-MM-DD” text turned into day numbers, with no time or time zone: the same deadline gives the same answer in any time zone and in both languages.',
+					},
+				},
+				{
+					title: { es: 'Una Action propone, una persona revisa', en: 'An Action proposes, a person reviews' },
+					text: {
+						es: 'Cada otoño, una GitHub Action busca en la API del BOE el calendario del año siguiente, lo convierte en datos y abre un pull request con una tabla para revisarlo. Publicar también es automático, desde una release, con procedencia firmada en npm y publicación de confianza en PyPI.',
+						en: 'Every autumn, a GitHub Action looks up next year’s calendar in the BOE’s API, turns it into data and opens a pull request with a table to review it. Publishing is automated too, from a release, with signed provenance on npm and trusted publishing on PyPI.',
+					},
+				},
+			],
+			facts: [
+				{ value: '4', label: { es: 'años de calendarios del BOE, revisados día a día', en: 'years of BOE calendars, checked day by day' } },
+				{ value: '2', label: { es: 'lenguajes con las mismas pruebas', en: 'languages passing the same tests' } },
+				{ value: '9', label: { es: 'decisiones documentadas', en: 'documented decisions' } },
+			],
+			learned: [
+				{
+					es: 'En una librería que otros usan, un error claro vale más que una respuesta que parece buena.',
+					en: 'In a library other people use, a clear error is worth more than an answer that only looks right.',
+				},
+			],
+		},
+		web: {
+			tag: { es: 'Librería de código abierto', en: 'Open-source library' },
+			hover: { es: 'Prueba la calculadora', en: 'Try the calculator' },
+			action: 'visit',
+			url: { es: 'https://felixcorcoran.github.io/plazos/', en: 'https://felixcorcoran.github.io/plazos/?lang=en' },
+			mark: '§',
+			image: 'plazos',
+		},
+	},
+	{
 		name: { es: 'Diagnóstico web', en: 'Website check' },
 		url: 'https://diagnostico.felixcorcoran.es',
 		repo: 'https://github.com/felixcorcoran/diagnostico',
