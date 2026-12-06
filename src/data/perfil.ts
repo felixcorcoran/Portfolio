@@ -879,7 +879,15 @@ export const cvOnly = ['JSON', 'REST', 'Vite', 'HTML', 'CSS/Sass', 'Power BI', '
 /** Lo que estoy aprendiendo: sale en el portfolio (New horizons), no en el CV */
 export const learning = ['Supabase'];
 
-export const education = [
+export const education: {
+	title: Text;
+	center: string;
+	period: Label;
+	/** En la web, un título más corto (el CV usa `title`) */
+	short?: Text;
+	/** En la web, etiquetas bajo el título */
+	tags?: Label[];
+}[] = [
 	// El grado, primero: es la titulación principal (y la del perfil)
 	{
 		title: {
@@ -896,6 +904,9 @@ export const education = [
 			en: 'AI and Big Data Programming (150 h): Java, Python, Power BI and Pentaho',
 		},
 		center: '',
+		// En la web, título corto y lo demás como etiquetas (en el CV, el título entero)
+		short: { es: 'Programación en IA y Big Data', en: 'AI and Big Data Programming' },
+		tags: ['Java', 'Python', 'Power BI', 'Pentaho', '150 h'],
 		/** Curso IFCDGG, del 11 de noviembre al 23 de diciembre de 2026 */
 		// Al terminar (23/12/2026), cambiar a '2026'
 		period: { es: 'En curso · 2026', en: 'In progress · 2026' },

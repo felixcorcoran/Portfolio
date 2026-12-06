@@ -46,7 +46,7 @@ const labels = {
 		education: 'Formación',
 		languages: 'Idiomas',
 		other: 'Otra experiencia',
-		clients: 'Clientes',
+		clients: 'Ver clientes ↗',
 	},
 	en: {
 		title: 'Resume · Félix Corcoran',
@@ -57,7 +57,7 @@ const labels = {
 		education: 'Education',
 		languages: 'Languages',
 		other: 'Other experience',
-		clients: 'Clients',
+		clients: 'See clients ↗',
 	},
 };
 
@@ -94,20 +94,20 @@ function page(lang) {
 		.map(([name, html]) => `<li class="c-${name}">${svg(name)}<span>${html}</span></li>`)
 		.join('');
 
+	// Los clientes, en el portfolio (Webs para negocios) en vez de una lista aquí
+	const clientsUrl = `${persona.links.portfolio}${lang === 'en' ? '/en' : ''}#webs`;
 	const jobs = experience
 		.map(
 			(job) => `
 		<article class="job">
 			<header>
-				<h3>${esc(job.role[lang])}${job.company ? ` <span class="at">· ${esc(job.company)}</span>` : ''}</h3>
+				<div class="role">
+					<h3>${esc(job.role[lang])}${job.company ? ` <span class="at">· ${esc(job.company)}</span>` : ''}</h3>
+					${job.clients.length ? `<a class="url" href="${clientsUrl}">${esc(l.clients)}</a>` : ''}
+				</div>
 				<span class="period">${esc(job.period[lang])}</span>
 			</header>
 			<ul class="dots">${job.highlights.map((h) => `<li>${esc(h[lang])}</li>`).join('')}</ul>
-			${
-				job.clients.length
-					? `<p class="clients"><b>${l.clients}:</b> ${job.clients.map((c) => (c.url ? link(c.url, c.name) : esc(c.name))).join(' · ')}</p>`
-					: ''
-			}
 		</article>`,
 		)
 		.join('');
@@ -130,10 +130,8 @@ function page(lang) {
 		.join('');
 
 	const skillRows = skills.map((s) => `<p><b>${esc(s.label[lang])}</b><span>${s.items.map(esc).join(' · ')}</span></p>`)
-		// Idiomas, como última fila de Habilidades: ocupa el hueco que queda
-		// bajo la tabla y deja la columna derecha para Formación, que crecerá
-		.concat(`<p><b>${esc(l.languages)}</b><span>${languages.map((x) => `${esc(x.name[lang])} (${esc(x.level[lang].toLowerCase())})`).join(' · ')}</span></p>`)
 		.join('');
+	const langs = `<p>${languages.map((x) => `<b>${esc(x.name[lang])}</b> (${esc(x.level[lang].toLowerCase())})`).join(' · ')}</p>`;
 	const studies = education
 		.map((e) => {
 			const where = [e.center, pick(e.period, lang)].filter(Boolean);
@@ -225,14 +223,18 @@ ${fontFaces}
 	.dots li { margin-top: calc(1.5pt * var(--fit)); padding-left: 1pt; }
 	.dots li::marker { color: var(--accent); font-size: 0.9em; }
 
-	.job + .job { margin-top: calc(6pt * var(--fit)); }
+	/* Experiencia en dos columnas, como los proyectos: cada trabajo ocupa la
+	   mitad y sus viñetas pasan a dos líneas, en vez de dejar blanco a la derecha */
+	.jobs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22pt; align-items: start; }
 	.job header, .project header { display: flex; align-items: baseline; gap: 8pt; }
+	/* En media columna, el periodo va debajo del puesto, igual en los dos */
+	.job header { flex-direction: column; gap: 0; }
+	.job .period { margin-left: 0; }
 	.job h3 { font: 600 9.8pt/1.3 'Inter', sans-serif; }
 	.job .at { font-weight: 500; color: var(--muted); }
 	.period { margin-left: auto; font-size: 8.2pt; color: var(--soft); white-space: nowrap; }
-	.clients { margin-top: calc(4pt * var(--fit)); padding-left: 10pt; font-size: 8.2pt; color: var(--muted); }
-	.clients b { color: var(--ink); font-weight: 500; }
-	.clients a { color: var(--ink); border-bottom: 0.6pt solid var(--accent-line); }
+	.job .role { display: flex; align-items: baseline; gap: 8pt; }
+	.job .role .url { color: var(--accent); }
 
 	/* Proyectos: rejilla de dos, separados por líneas finas */
 	.projects { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22pt; }
@@ -265,6 +267,12 @@ ${fontFaces}
 
 	/* Habilidades a la izquierda; formación, idiomas y lo demás a la derecha */
 	.bottom { display: grid; grid-template-columns: 1.7fr 1fr; column-gap: 22pt; }
+	/* Derecha: Formación arriba y Otra experiencia abajo del todo, a la altura
+	   del final de la izquierda; el hueco de en medio, para más formación */
+	.side { display: flex; flex-direction: column; }
+	.side .other { margin-top: auto; padding-top: calc(11pt * var(--fit)); }
+	.langs p { color: var(--muted); }
+	.langs b { color: var(--ink); font-weight: 600; }
 	.skills p { display: grid; grid-template-columns: 92pt 1fr; column-gap: 8pt; padding: calc(2.2pt * var(--fit)) 0; border-bottom: 0.6pt solid var(--rule); }
 	.skills p:last-child { border-bottom: 0; }
 	.skills b { font-weight: 600; }
@@ -287,11 +295,14 @@ ${fontFaces}
 	</header>
 
 	${section('profile', `<p>${esc(persona.summary[lang])}</p>`, 'profile')}
-	${section('experience', jobs)}
+	${section('experience', `<div class="jobs">${jobs}</div>`)}
 	${section('projects', `<div class="projects">${work}</div>`)}
 
 	<div class="bottom">
-		${section('skills', skillRows, 'skills')}
+		<div class="main">
+			${section('skills', skillRows, 'skills')}
+			${section('languages', langs, 'langs')}
+		</div>
 		<div class="side">
 			${section('education', studies)}
 			${otherExperience ? section('other', `<p>${esc(otherExperience[lang])}</p>`, 'other') : ''}

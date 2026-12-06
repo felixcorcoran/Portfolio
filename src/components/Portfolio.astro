@@ -95,11 +95,11 @@ const jobs = [
     })),
     ...education.map((e) => ({
         kind: t('exp.education'),
-        role: e.title[lang],
+        role: e.short?.[lang] ?? e.title[lang],
         place: e.center,
         period: pick(e.period, lang),
         desc: '',
-        tags: [],
+        tags: (e.tags ?? []).map((tag) => pick(tag, lang)),
     })),
 ];
 
