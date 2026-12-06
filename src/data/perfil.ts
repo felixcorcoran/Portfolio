@@ -244,7 +244,7 @@ export const projects: Project[] = [
 			facts: [
 				{ value: '5', label: { es: 'servicios y una pasarela', en: 'services and a gateway' } },
 				{ value: { es: '3.600', en: '3,600' }, label: { es: 'casos en la prueba de contrato', en: 'cases in the contract test' } },
-				{ value: '9', label: { es: 'decisiones documentadas', en: 'documented decisions' } },
+				{ value: '10', label: { es: 'decisiones documentadas', en: 'documented decisions' } },
 			],
 		},
 		web: {
@@ -452,29 +452,27 @@ export const projects: Project[] = [
 	{
 		name: 'plazos',
 		url: 'https://felixcorcoran.github.io/plazos/',
-		// Fuera del CV de momento: con él no cabe en una página
-		cv: false,
 		repo: 'https://github.com/felixcorcoran/plazos',
 		summary: {
-			es: 'Librería de código abierto que calcula cuándo vence un plazo legal en España y explica cada día, con su fuente en el BOE.',
-			en: 'Open-source library that works out when a legal deadline in Spain runs out and explains every day, citing the BOE.',
+			es: 'Librería abierta que calcula cuándo vence un plazo legal en España y explica cada día con su fuente oficial.',
+			en: 'Open-source library that works out when a Spanish legal deadline runs out and explains each day, citing its source.',
 		},
 		highlights: [
 			{
-				es: 'Publicada en npm y PyPI: TypeScript y Python con las mismas pruebas, calendarios oficiales revisados y una calculadora web.',
-				en: 'Published on npm and PyPI: TypeScript and Python passing the same tests, reviewed official calendars and a web calculator.',
+				es: 'En npm y PyPI: TypeScript y Python con las mismas pruebas, calendarios del BOE y fiestas de 785 municipios.',
+				en: 'On npm and PyPI: TypeScript and Python passing the same tests, BOE calendars and 785 towns’ local holidays.',
 			},
 		],
 		stack: ['TypeScript', 'Python', 'GitHub Actions', 'npm · PyPI'],
-		// Sacado de plazos/README.md, docs/diseno.md y docs/decisiones/0001 a 0009
+		// Sacado de plazos/README.md, docs/diseno.md y docs/decisiones/0001 a 0010
 		case: {
 			problem: {
 				es: '«Diez días hábiles» parece fácil de contar y no lo es. Se saltan sábados, domingos y festivos, pero ¿cuáles? Los nacionales, los de la comunidad y los del municipio; si el interesado vive en un sitio y el órgano está en otro, los de los dos. Un mes se cuenta de fecha a fecha, salvo que el mes de vencimiento no tenga ese día, y en un juzgado agosto no cuenta. Gestorías y despachos lo hacen a mano o con hojas de cálculo, y las librerías de festivos dicen qué días son festivos, pero no calculan plazos.',
 				en: '“Ten business days” looks easy to count and isn’t. Saturdays, Sundays and holidays are skipped, but which holidays? National, regional and local ones; if the person lives in one place and the authority sits in another, both. A month runs date to date, unless the final month has no such day, and in court August doesn’t count. Agencies and law firms do it by hand or in spreadsheets, and holiday libraries say which days are holidays but don’t work out deadlines.',
 			},
 			built: {
-				es: 'Una librería para TypeScript y Python, sin dependencias, que aplica las reglas de la Ley 39/2015 (administrativo) y de la Ley de Enjuiciamiento Civil: días hábiles y naturales, meses y años, varios territorios a la vez, islas de Canarias, municipios y registro electrónico. Lleva dentro los calendarios oficiales de 2024 a 2027, sacados del BOE y revisados día a día. Cada resultado explica qué días ha contado y cuáles ha saltado, con el artículo o la referencia del BOE, igual palabra por palabra en los dos lenguajes. Tiene además un comando para la terminal y una calculadora web que comparte el cálculo con un enlace y lo añade al calendario.',
-				en: 'A library for TypeScript and Python, with no dependencies, that applies the rules of Ley 39/2015 (administrative) and the Civil Procedure Act: business and calendar days, months and years, several territories at once, Canary islands, municipalities and electronic filing. It ships the official calendars for 2024 to 2027, taken from the BOE and checked day by day. Every result explains which days it counted and which it skipped, citing the article or the BOE reference, word for word the same in both languages. There is also a command-line tool and a web calculator that shares a result as a link and adds it to your calendar.',
+				es: 'Una librería para TypeScript y Python, sin dependencias, que aplica las reglas de la Ley 39/2015 (administrativo) y de la Ley de Enjuiciamiento Civil: días hábiles y naturales, meses y años, varios territorios a la vez, islas de Canarias, municipios y registro electrónico. Lleva dentro los calendarios oficiales de 2024 a 2027, sacados del BOE y revisados día a día, y las fiestas locales de los 785 municipios de Andalucía, leídas del BOJA. Cada resultado explica qué días ha contado y cuáles ha saltado, con el artículo o la referencia del BOE, igual palabra por palabra en los dos lenguajes. Tiene además un comando para la terminal y una calculadora web que comparte el cálculo con un enlace y lo añade al calendario.',
+				en: 'A library for TypeScript and Python, with no dependencies, that applies the rules of Ley 39/2015 (administrative) and the Civil Procedure Act: business and calendar days, months and years, several territories at once, Canary islands, municipalities and electronic filing. It ships the official calendars for 2024 to 2027, taken from the BOE and checked day by day, and the local holidays of all 785 municipalities in Andalucía, read from the regional bulletin (BOJA). Every result explains which days it counted and which it skipped, citing the article or the BOE reference, word for word the same in both languages. There is also a command-line tool and a web calculator that shares a result as a link and adds it to your calendar.',
 			},
 			flow: [
 				{ name: 'BOE', text: { es: 'La resolución anual de días inhábiles.', en: 'The yearly resolution of non-working days.' } },
@@ -732,6 +730,8 @@ export const projects: Project[] = [
 	{
 		name: 'Kalo AI',
 		url: 'https://kaloai.infinityfreeapp.com',
+		// Fuera del CV para hacer sitio a plazos; sigue en la web
+		cv: false,
 		repo: 'https://github.com/felixcorcoran/kaloAI',
 		summary: {
 			es: 'Plataforma de nutrición con recetas generadas por IA según calorías, objetivos e intolerancias.',
