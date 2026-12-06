@@ -903,13 +903,12 @@ export const education: {
 			es: 'Programación en Inteligencia Artificial y Big Data (150 h): Java, Python, Power BI y Pentaho',
 			en: 'AI and Big Data Programming (150 h): Java, Python, Power BI and Pentaho',
 		},
-		center: '',
+		center: 'Integra Conocimiento · Vodafone',
 		// En la web, título corto y lo demás como etiquetas (en el CV, el título entero)
 		short: { es: 'Programación en IA y Big Data', en: 'AI and Big Data Programming' },
 		tags: ['Java', 'Python', 'Power BI', 'Pentaho', '150 h'],
 		/** Curso IFCDGG, del 11 de noviembre al 23 de diciembre de 2026 */
-		// Al terminar (23/12/2026), cambiar a '2026'
-		period: { es: 'En curso · 2026', en: 'In progress · 2026' },
+		period: '2026',
 	},
 ];
 
