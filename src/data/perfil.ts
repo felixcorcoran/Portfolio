@@ -880,15 +880,7 @@ export const cvOnly = ['JSON', 'REST', 'Vite', 'HTML', 'CSS/Sass', 'Power BI', '
 export const learning = ['Supabase'];
 
 export const education = [
-	{
-		title: {
-			es: 'Programación en Inteligencia Artificial y Big Data (150 h): Java, Python, Power BI y Pentaho',
-			en: 'AI and Big Data Programming (150 h): Java, Python, Power BI and Pentaho',
-		},
-		center: '',
-		/** Curso IFCDGG, del 11 de noviembre al 23 de diciembre de 2026 */
-		period: '2026',
-	},
+	// El grado, primero: es la titulación principal (y la del perfil)
 	{
 		title: {
 			es: 'Técnico Superior en Desarrollo de Aplicaciones Web (DAW)',
@@ -897,6 +889,16 @@ export const education = [
 		center: 'IES Aguadulce',
 		/** Terminado en marzo de 2026 */
 		period: '2026',
+	},
+	{
+		title: {
+			es: 'Programación en Inteligencia Artificial y Big Data (150 h): Java, Python, Power BI y Pentaho',
+			en: 'AI and Big Data Programming (150 h): Java, Python, Power BI and Pentaho',
+		},
+		center: '',
+		/** Curso IFCDGG, del 11 de noviembre al 23 de diciembre de 2026 */
+		// Al terminar (23/12/2026), cambiar a '2026'
+		period: { es: 'En curso · 2026', en: 'In progress · 2026' },
 	},
 ];
 

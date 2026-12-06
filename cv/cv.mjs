@@ -18,7 +18,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { persona, experience, projects, skills, education, otherExperience, languages } from '../src/data/perfil.ts';
+import { persona, experience, projects, skills, education, otherExperience, languages, pick } from '../src/data/perfil.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const photo = `data:image/jpeg;base64,${readFileSync(join(here, 'assets', 'foto.jpg')).toString('base64')}`;
@@ -129,14 +129,17 @@ function page(lang) {
 		)
 		.join('');
 
-	const skillRows = skills.map((s) => `<p><b>${esc(s.label[lang])}</b><span>${s.items.map(esc).join(' · ')}</span></p>`).join('');
+	const skillRows = skills.map((s) => `<p><b>${esc(s.label[lang])}</b><span>${s.items.map(esc).join(' · ')}</span></p>`)
+		// Idiomas, como última fila de Habilidades: ocupa el hueco que queda
+		// bajo la tabla y deja la columna derecha para Formación, que crecerá
+		.concat(`<p><b>${esc(l.languages)}</b><span>${languages.map((x) => `${esc(x.name[lang])} (${esc(x.level[lang].toLowerCase())})`).join(' · ')}</span></p>`)
+		.join('');
 	const studies = education
 		.map((e) => {
-			const where = [e.center, e.period].filter(Boolean);
+			const where = [e.center, pick(e.period, lang)].filter(Boolean);
 			return `<p class="degree"><b>${esc(e.title[lang])}</b>${where.length ? `<span>${where.map(esc).join(' · ')}</span>` : ''}</p>`;
 		})
 		.join('');
-	const langs = languages.map((x) => `<p><b>${esc(x.name[lang])}</b> <span>${esc(x.level[lang])}</span></p>`).join('');
 
 	return `<!doctype html>
 <html lang="${lang}">
@@ -267,9 +270,8 @@ ${fontFaces}
 	.skills b { font-weight: 600; }
 	.skills span { color: #2f3036; }
 	.degree b { display: block; font-weight: 600; }
+	.degree + .degree { margin-top: calc(5pt * var(--fit)); }
 	.degree span { color: var(--muted); }
-	.langs p + p { margin-top: 1.5pt; }
-	.langs span { color: var(--muted); }
 	.other p { color: var(--muted); }
 </style>
 </head>
@@ -292,7 +294,6 @@ ${fontFaces}
 		${section('skills', skillRows, 'skills')}
 		<div class="side">
 			${section('education', studies)}
-			${section('languages', langs, 'langs')}
 			${otherExperience ? section('other', `<p>${esc(otherExperience[lang])}</p>`, 'other') : ''}
 		</div>
 	</div>

@@ -97,7 +97,7 @@ const jobs = [
         kind: t('exp.education'),
         role: e.title[lang],
         place: e.center,
-        period: e.period,
+        period: pick(e.period, lang),
         desc: '',
         tags: [],
     })),
