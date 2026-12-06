@@ -882,8 +882,8 @@ export const learning = ['Supabase'];
 export const education = [
 	{
 		title: {
-			es: 'Programación en Inteligencia Artificial y Big Data (150 h): Java, Power BI y Pentaho',
-			en: 'AI and Big Data Programming (150 h): Java, Power BI and Pentaho',
+			es: 'Programación en Inteligencia Artificial y Big Data (150 h): Java, Python, Power BI y Pentaho',
+			en: 'AI and Big Data Programming (150 h): Java, Python, Power BI and Pentaho',
 		},
 		center: '',
 		/** Curso IFCDGG, del 11 de noviembre al 23 de diciembre de 2026 */
