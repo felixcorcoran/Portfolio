@@ -913,7 +913,7 @@ export const education: {
 ];
 
 export const otherExperience: Text = {
-	es: 'Atención al público y al cliente: información turística, comercio, hostelería y reparto.',
+	es: 'Atención al cliente: información turística, comercio, hostelería y reparto.',
 	en: 'Customer-facing roles: tourist information, retail, hospitality and delivery.',
 };
 

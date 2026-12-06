@@ -267,10 +267,13 @@ ${fontFaces}
 
 	/* Habilidades a la izquierda; formación, idiomas y lo demás a la derecha */
 	.bottom { display: grid; grid-template-columns: 1.7fr 1fr; column-gap: 22pt; }
-	/* Derecha: Formación arriba y Otra experiencia abajo del todo, a la altura
-	   del final de la izquierda; el hueco de en medio, para más formación */
-	.side { display: flex; flex-direction: column; }
-	.side .other { margin-top: auto; padding-top: calc(11pt * var(--fit)); }
+	/* Dos filas: Habilidades | Formación, y debajo Otra experiencia | Idiomas,
+	   con los dos títulos a la misma altura. Bajo Formación queda hueco para más */
+	.bottom { grid-template-areas: 'skills education' 'other langs'; align-items: start; }
+	.bottom .skills { grid-area: skills; }
+	.bottom .education { grid-area: education; }
+	.bottom .other { grid-area: other; }
+	.bottom .langs { grid-area: langs; }
 	.langs p { color: var(--muted); }
 	.langs b { color: var(--ink); font-weight: 600; }
 	.skills p { display: grid; grid-template-columns: 92pt 1fr; column-gap: 8pt; padding: calc(2.2pt * var(--fit)) 0; border-bottom: 0.6pt solid var(--rule); }
@@ -299,14 +302,10 @@ ${fontFaces}
 	${section('projects', `<div class="projects">${work}</div>`)}
 
 	<div class="bottom">
-		<div class="main">
-			${section('skills', skillRows, 'skills')}
-			${section('languages', langs, 'langs')}
-		</div>
-		<div class="side">
-			${section('education', studies)}
-			${otherExperience ? section('other', `<p>${esc(otherExperience[lang])}</p>`, 'other') : ''}
-		</div>
+		${section('skills', skillRows, 'skills')}
+		${section('education', studies, 'education')}
+		${otherExperience ? section('other', `<p>${esc(otherExperience[lang])}</p>`, 'other') : ''}
+		${section('languages', langs, 'langs')}
 	</div>
 </div>
 <script>
