@@ -850,7 +850,11 @@ export const projects: Project[] = [
 export type SkillGroup = 'ai' | 'backend' | 'frontend' | 'integrations' | 'tools';
 
 export const skills: { id: SkillGroup; label: Text; items: string[] }[] = [
-	{ id: 'ai', label: { es: 'IA y automatización', en: 'AI & automation' }, items: ['n8n', 'OpenAI API', 'Claude API', 'Gemini API', 'JSON', 'REST'] },
+	{
+		id: 'ai',
+		label: { es: 'IA, datos y automatización', en: 'AI, data & automation' },
+		items: ['n8n', 'OpenAI API', 'Claude API', 'Gemini API', 'Power BI', 'Pentaho (ETL)', 'JSON', 'REST'],
+	},
 	{ id: 'backend', label: { es: 'Backend', en: 'Backend' }, items: ['Java', 'Spring Boot', 'Kafka', 'Python', 'FastAPI', 'Node.js', 'PHP', 'Laravel', 'PostgreSQL', 'MySQL'] },
 	{
 		id: 'frontend',
@@ -870,12 +874,21 @@ export const skills: { id: SkillGroup; label: Text; items: string[] }[] = [
  * lo obvio (HTML, JSON, REST…) o lo que ningún proyecto respalda, para que la
  * web enseñe solo lo que se ve en Mis trabajos
  */
-export const cvOnly = ['JSON', 'REST', 'Vite', 'HTML', 'CSS/Sass'];
+export const cvOnly = ['JSON', 'REST', 'Vite', 'HTML', 'CSS/Sass', 'Power BI', 'Pentaho (ETL)'];
 
 /** Lo que estoy aprendiendo: sale en el portfolio (New horizons), no en el CV */
 export const learning = ['Supabase'];
 
 export const education = [
+	{
+		title: {
+			es: 'Programación en Inteligencia Artificial y Big Data (150 h): Java, Python, Power BI y Pentaho',
+			en: 'AI and Big Data Programming (150 h): Java, Python, Power BI and Pentaho',
+		},
+		center: '',
+		/** Curso IFCDGG, del 11 de noviembre al 23 de diciembre de 2026 */
+		period: '2026',
+	},
 	{
 		title: {
 			es: 'Técnico Superior en Desarrollo de Aplicaciones Web (DAW)',
