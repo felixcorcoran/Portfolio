@@ -540,7 +540,7 @@ export const projects: Project[] = [
 	},
 	{
 		name: 'Málaga en datos',
-		url: 'https://malaga-en-datos.vercel.app',
+		url: 'https://malagaendatos.felixcorcoran.es',
 		repo: 'https://github.com/felixcorcoran/malaga-en-datos',
 		summary: {
 			es: 'Guarda los datos abiertos de Málaga cada 5 minutos y explica las cuentas de más de 7.000 ayuntamientos de España.',
