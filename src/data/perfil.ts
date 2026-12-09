@@ -539,6 +539,22 @@ export const projects: Project[] = [
 		},
 	},
 	{
+		name: 'Málaga en datos',
+		url: 'https://malaga-en-datos.vercel.app',
+		repo: 'https://github.com/felixcorcoran/malaga-en-datos',
+		summary: {
+			es: 'Guarda los datos abiertos de Málaga cada 5 minutos y explica las cuentas de los 8.000 ayuntamientos de España.',
+			en: 'Keeps Málaga’s open data every 5 minutes and explains the accounts of Spain’s 8,000 town councils.',
+		},
+		highlights: [
+			{
+				es: 'Carga las bases Access de Hacienda desde 2014, compara cada municipio con los de su tamaño y avisa por RSS.',
+				en: 'Loads the Treasury’s Access files since 2014, compares each council with others its size, and alerts by RSS.',
+			},
+		],
+		stack: ['Django', 'PostgreSQL', 'GitHub Actions', 'Vercel'],
+	},
+	{
 		name: { es: 'Diagnóstico web', en: 'Website check' },
 		url: 'https://diagnostico.felixcorcoran.es',
 		repo: 'https://github.com/felixcorcoran/diagnostico',
@@ -606,6 +622,7 @@ export const projects: Project[] = [
 	},
 	{
 		name: 'Spain Trading Cards',
+		cv: false,
 		status: { es: 'En desarrollo', en: 'In progress' },
 		summary: {
 			es: 'Tienda Shopify de cartas coleccionables diseñada desde cero, con secciones Liquid a medida.',
@@ -855,7 +872,7 @@ export const skills: { id: SkillGroup; label: Text; items: string[] }[] = [
 		label: { es: 'IA, datos y automatización', en: 'AI, data & automation' },
 		items: ['n8n', 'OpenAI API', 'Claude API', 'Gemini API', 'Power BI', 'Pentaho (ETL)', 'JSON', 'REST'],
 	},
-	{ id: 'backend', label: { es: 'Backend', en: 'Backend' }, items: ['Java', 'Spring Boot', 'Kafka', 'Python', 'FastAPI', 'Node.js', 'PHP', 'Laravel', 'PostgreSQL', 'MySQL'] },
+	{ id: 'backend', label: { es: 'Backend', en: 'Backend' }, items: ['Java', 'Spring Boot', 'Kafka', 'Python', 'Django', 'FastAPI', 'Node.js', 'PHP', 'Laravel', 'PostgreSQL', 'MySQL'] },
 	{
 		id: 'frontend',
 		label: { es: 'Frontend', en: 'Frontend' },
