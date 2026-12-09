@@ -543,8 +543,8 @@ export const projects: Project[] = [
 		url: 'https://malaga-en-datos.vercel.app',
 		repo: 'https://github.com/felixcorcoran/malaga-en-datos',
 		summary: {
-			es: 'Guarda los datos abiertos de Málaga cada 5 minutos y explica las cuentas de los 8.000 ayuntamientos de España.',
-			en: 'Keeps Málaga’s open data every 5 minutes and explains the accounts of Spain’s 8,000 town councils.',
+			es: 'Guarda los datos abiertos de Málaga cada 5 minutos y explica las cuentas de más de 7.000 ayuntamientos de España.',
+			en: 'Keeps Málaga’s open data every 5 minutes and explains the accounts of 7,000+ Spanish town councils.',
 		},
 		highlights: [
 			{
@@ -553,6 +553,78 @@ export const projects: Project[] = [
 			},
 		],
 		stack: ['Django', 'PostgreSQL', 'GitHub Actions', 'Vercel'],
+		// Sacado de malaga-en-datos/README.md, docs/diseno.md y docs/decisiones/0001 a 0019
+		case: {
+			problem: {
+				es: 'El Ayuntamiento de Málaga publica cuántas plazas libres quedan en cada aparcamiento y dónde está cada autobús, pero solo el dato de ahora: cada pocos minutos lo sobrescribe. Con eso no se puede saber a qué hora se llena un aparcamiento un sábado. Y las cuentas de los ayuntamientos existen, pero en bases de datos Access del Ministerio de Hacienda que casi nadie sabe abrir.',
+				en: 'Málaga City Council publishes how many free spaces each car park has and where every bus is, but only the current figure: every few minutes it is overwritten. That can’t tell you when a car park fills up on a Saturday. And town councils’ accounts are public, but inside Access databases from the Treasury that hardly anyone can open.',
+			},
+			built: {
+				es: 'Una web que guarda esos datos cada 5 minutos y los explica: ocupación de los aparcamientos con previsión para las próximas horas, autobuses de la EMT, bus metropolitano y Cercanías en tiempo real, y «Cerca de ti» con paradas, desfibriladores y wifi alrededor de cualquier punto. Además lee las cuentas de más de 7.000 ayuntamientos de España cada año desde 2014: cuánto gastó cada uno por habitante, en qué, cuánto de su presupuesto llegó a gastar y cómo se compara con los municipios de su tamaño en su comunidad. Todo se descarga en CSV y avisa por RSS de los datos nuevos.',
+				en: 'A website that keeps that data every 5 minutes and explains it: car park occupancy with a forecast for the next hours, EMT buses, metropolitan buses and commuter trains in real time, and “Near you” with stops, defibrillators and wifi around any point. It also reads the accounts of 7,000+ Spanish town councils a year since 2014: how much each spent per person, on what, how much of its budget it actually spent and how it compares with councils of its size in its region. Everything downloads as CSV and new data is announced by RSS.',
+			},
+			flow: [
+				{ name: { es: 'Fuentes', en: 'Sources' }, text: { es: 'Datos abiertos de Málaga, Hacienda, consorcios y Renfe.', en: 'Málaga open data, Treasury, transport consortia and Renfe.' } },
+				{ name: 'GitHub Actions', text: { es: 'Recoge cada 5 minutos y carga cada año entero.', en: 'Collects every 5 minutes and loads each year whole.' } },
+				{ name: 'PostgreSQL', text: { es: 'Guarda la historia; resume y poda lo que pesa.', en: 'Keeps the history; summarises and prunes the heavy parts.' } },
+				{ name: 'Django', text: { es: 'Páginas, gráficas en SVG, CSV y RSS.', en: 'Pages, SVG charts, CSV and RSS.' } },
+			],
+			decisions: [
+				{
+					title: { es: 'Coste cero, sin servidor encendido', en: 'Zero cost, no server running' },
+					text: {
+						es: 'La recogida la hace una GitHub Action programada contra Postgres en Neon, y la web corre en Vercel. Celery y Docker se quedan para trabajar en local. Las lecturas son idempotentes y cada intento queda registrado.',
+						en: 'Collection runs as a scheduled GitHub Action against Postgres on Neon, and the site runs on Vercel. Celery and Docker stay for local work. Readings are idempotent and every attempt is logged.',
+					},
+				},
+				{
+					title: { es: 'Caber en 0,5 GB', en: 'Fitting in 0.5 GB' },
+					text: {
+						es: 'Las posiciones de los autobuses se resumen por línea y hora y se borran a los 30 días. De las cuentas se guarda el desglose por políticas solo en Andalucía; para el resto de España, los totales. Todo el histórico nacional ocupa unos 45 MB.',
+						en: 'Bus positions are summarised per line and hour and deleted after 30 days. Accounts keep the breakdown by policy only for Andalucía; the rest of Spain keeps totals. The whole national history takes about 45 MB.',
+					},
+				},
+				{
+					title: { es: 'Comparar con quien se parece', en: 'Comparing like with like' },
+					text: {
+						es: 'Lo «típico» es la mediana de los municipios del mismo tamaño en la misma comunidad: las competencias no se reparten igual en todas, y en el País Vasco o Navarra las diputaciones pagan lo que en otras paga el ayuntamiento.',
+						en: '“Typical” is the median of councils of the same size in the same region: responsibilities aren’t shared the same way everywhere, and in the Basque Country or Navarre provincial councils pay for what elsewhere the town council does.',
+					},
+				},
+				{
+					title: { es: 'Una previsión que se explica y se comprueba', en: 'A forecast you can explain and check' },
+					text: {
+						es: 'Sin aprendizaje automático: lo habitual para ese día y hora más la diferencia de ahora, que se va apagando. Cada día se repite contra lo que pasó de verdad y la web enseña cuánto acierta.',
+						en: 'No machine learning: the usual figure for that day and hour plus today’s difference, fading out. Every day it is replayed against what actually happened, and the site shows how often it’s right.',
+					},
+				},
+				{
+					title: { es: 'HTML del servidor, poco JavaScript', en: 'Server-rendered HTML, little JavaScript' },
+					text: {
+						es: 'Plantillas de Django y gráficas dibujadas en el servidor como SVG, que se ven aunque falle el JavaScript. El único script propio es el de los mapas.',
+						en: 'Django templates and charts drawn on the server as SVG, which show even if JavaScript fails. The only script of its own is the one for maps.',
+					},
+				},
+			],
+			facts: [
+				{ value: '7.000+', label: { es: 'ayuntamientos con sus cuentas cada año, desde 2014', en: 'town councils with their accounts each year, since 2014' } },
+				{ value: '5 min', label: { es: 'entre cada recogida de datos', en: 'between data collections' } },
+				{ value: '19', label: { es: 'decisiones documentadas', en: 'documented decisions' } },
+			],
+			learned: [
+				{
+					es: 'Los datos públicos rara vez vienen como dice su documentación: el fichero de 2018 de Hacienda no trae la tabla de provincias. Hay que medir antes de diseñar y fallar con un mensaje claro.',
+					en: 'Public data rarely arrives as documented: the Treasury’s 2018 file has no provinces table. Measure before designing, and fail with a clear message.',
+				},
+			],
+		},
+		web: {
+			tag: { es: 'Datos abiertos', en: 'Open data' },
+			hover: { es: 'Explora la web', en: 'Explore the site' },
+			action: 'visit',
+			mark: '€',
+			image: 'malaga-datos',
+		},
 	},
 	{
 		name: { es: 'Diagnóstico web', en: 'Website check' },
