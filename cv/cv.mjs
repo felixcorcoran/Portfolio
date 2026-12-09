@@ -129,6 +129,11 @@ function page(lang) {
 		)
 		.join('');
 
+	// Lo que no cabe, solo por su nombre: el detalle está en el portfolio
+	const others = projects.filter((p) => p.cv === false && p.url !== persona.links.portfolio).map((p) => pick(p.name, lang));
+	const more = others.length
+		? `<p class="more"><b>${lang === 'en' ? 'Also' : 'Otros'}:</b> ${others.map(esc).join(' · ')} — <a href="https://dev.felixcorcoran.es">${lang === 'en' ? 'all at' : 'todos en'} dev.felixcorcoran.es ↗</a></p>`
+		: '';
 	const skillRows = skills.map((s) => `<p><b>${esc(s.label[lang])}</b><span>${s.items.map(esc).join(' · ')}</span></p>`)
 		.join('');
 	const langs = `<p>${languages.map((x) => `<b>${esc(x.name[lang])}</b> (${esc(x.level[lang].toLowerCase())})`).join(' · ')}</p>`;
@@ -237,6 +242,7 @@ ${fontFaces}
 	.job .role .url { color: var(--accent); }
 
 	/* Proyectos: rejilla de dos, separados por líneas finas */
+	.more { margin-top: calc(4pt * var(--fit)); padding-top: calc(6pt * var(--fit)); border-top: 0.75pt solid var(--rule); margin-bottom: calc(8pt * var(--fit)); font-size: 8.5pt; }
 	.projects { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22pt; }
 	.project { padding: calc(6pt * var(--fit)) 0; border-top: 0.75pt solid var(--rule); }
 	.project:nth-child(-n + 2) { border-top: 0; padding-top: 0; }
@@ -299,7 +305,7 @@ ${fontFaces}
 
 	${section('profile', `<p>${esc(persona.summary[lang])}</p>`, 'profile')}
 	${section('experience', `<div class="jobs">${jobs}</div>`)}
-	${section('projects', `<div class="projects">${work}</div>`)}
+	${section('projects', `<div class="projects">${work}</div>${more}`)}
 
 	<div class="bottom">
 		${section('skills', skillRows, 'skills')}
