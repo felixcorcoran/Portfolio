@@ -282,7 +282,7 @@ ${fontFaces}
 	.bottom .langs { grid-area: langs; }
 	.langs p { color: var(--muted); }
 	.langs b { color: var(--ink); font-weight: 600; }
-	.skills p { display: grid; grid-template-columns: 92pt 1fr; column-gap: 8pt; padding: calc(2.2pt * var(--fit)) 0; border-bottom: 0.6pt solid var(--rule); }
+	.skills p { display: grid; grid-template-columns: 62pt 1fr; column-gap: 6pt; padding: calc(2.2pt * var(--fit)) 0; border-bottom: 0.6pt solid var(--rule); }
 	.skills p:last-child { border-bottom: 0; }
 	.skills b { font-weight: 600; }
 	.skills span { color: #2f3036; }
