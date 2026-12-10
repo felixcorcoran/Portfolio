@@ -972,12 +972,6 @@ export const skills: { id: SkillGroup; label: Text; items: string[] }[] = [
  */
 export const cvOnly = ['JSON', 'REST', 'Vite', 'HTML', 'CSS/Sass', 'Power BI', 'Pentaho (ETL)'];
 
-/**
- * Salen en el Stack de la web pero no en el CV, que tiene que caber en una
- * página: lo que ya se ve en Mis trabajos y pesa menos como palabra clave
- */
-export const webOnly: string[] = ['Leaflet', 'Stripe', 'Redis', 'Celery'];
-
 /** Lo que estoy aprendiendo: sale en el portfolio (New horizons), no en el CV */
 export const learning = ['Supabase'];
 

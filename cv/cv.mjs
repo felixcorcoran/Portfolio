@@ -18,7 +18,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { persona, experience, projects, skills, webOnly, education, otherExperience, languages, pick } from '../src/data/perfil.ts';
+import { persona, experience, projects, skills, education, otherExperience, languages, pick } from '../src/data/perfil.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const photo = `data:image/jpeg;base64,${readFileSync(join(here, 'assets', 'foto.jpg')).toString('base64')}`;
@@ -134,7 +134,7 @@ function page(lang) {
 	const more = others.length
 		? `<p class="more"><b>${lang === 'en' ? 'Also' : 'Otros'}:</b> ${others.map(esc).join(' · ')} — <a href="https://dev.felixcorcoran.es">${lang === 'en' ? 'all at' : 'todos en'} dev.felixcorcoran.es ↗</a></p>`
 		: '';
-	const skillRows = skills.map((s) => `<p><b>${esc(s.label[lang])}</b><span>${s.items.filter((item) => !webOnly.includes(item)).map(esc).join(' · ')}</span></p>`)
+	const skillRows = skills.map((s) => `<p><b>${esc(s.label[lang])}</b><span>${s.items.map(esc).join(' · ')}</span></p>`)
 		.join('');
 	const langs = `<p>${languages.map((x) => `<b>${esc(x.name[lang])}</b> (${esc(x.level[lang].toLowerCase())})`).join(' · ')}</p>`;
 	const studies = education
@@ -282,7 +282,7 @@ ${fontFaces}
 	.bottom .langs { grid-area: langs; }
 	.langs p { color: var(--muted); }
 	.langs b { color: var(--ink); font-weight: 600; }
-	.skills p { display: grid; grid-template-columns: 92pt 1fr; column-gap: 8pt; padding: calc(2.2pt * var(--fit)) 0; border-bottom: 0.6pt solid var(--rule); }
+	.skills p { display: grid; grid-template-columns: 62pt 1fr; column-gap: 6pt; padding: calc(2.2pt * var(--fit)) 0; border-bottom: 0.6pt solid var(--rule); }
 	.skills p:last-child { border-bottom: 0; }
 	.skills b { font-weight: 600; }
 	.skills span { color: #2f3036; }
