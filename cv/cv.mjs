@@ -18,7 +18,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { persona, experience, projects, skills, education, otherExperience, languages, pick } from '../src/data/perfil.ts';
+import { persona, experience, projects, skills, webOnly, education, otherExperience, languages, pick } from '../src/data/perfil.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const photo = `data:image/jpeg;base64,${readFileSync(join(here, 'assets', 'foto.jpg')).toString('base64')}`;
@@ -134,7 +134,7 @@ function page(lang) {
 	const more = others.length
 		? `<p class="more"><b>${lang === 'en' ? 'Also' : 'Otros'}:</b> ${others.map(esc).join(' · ')} — <a href="https://dev.felixcorcoran.es">${lang === 'en' ? 'all at' : 'todos en'} dev.felixcorcoran.es ↗</a></p>`
 		: '';
-	const skillRows = skills.map((s) => `<p><b>${esc(s.label[lang])}</b><span>${s.items.map(esc).join(' · ')}</span></p>`)
+	const skillRows = skills.map((s) => `<p><b>${esc(s.label[lang])}</b><span>${s.items.filter((item) => !webOnly.includes(item)).map(esc).join(' · ')}</span></p>`)
 		.join('');
 	const langs = `<p>${languages.map((x) => `<b>${esc(x.name[lang])}</b> (${esc(x.level[lang].toLowerCase())})`).join(' · ')}</p>`;
 	const studies = education

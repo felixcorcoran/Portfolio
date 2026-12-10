@@ -605,9 +605,16 @@ export const projects: Project[] = [
 						en: 'Django templates and charts drawn on the server as SVG, which show even if JavaScript fails. The only script of its own is the one for maps.',
 					},
 				},
+				{
+					title: { es: 'Mapas nítidos y que se leen solos', en: 'Sharp maps that read at a glance' },
+					text: {
+						es: 'Fondo vectorial de OpenFreeMap con MapLibre dentro de Leaflet: gratis, sin clave y nítido en el móvil. Cada aparcamiento muestra sus plazas libres con un color, y las etiquetas que se tocan se separan solas.',
+						en: 'An OpenFreeMap vector base map with MapLibre inside Leaflet: free, keyless and sharp on phones. Each car park shows its free spaces in colour, and touching labels move apart by themselves.',
+					},
+				},
 			],
 			facts: [
-				{ value: '7.000+', label: { es: 'ayuntamientos con sus cuentas cada año, desde 2014', en: 'town councils with their accounts each year, since 2014' } },
+				{ value: { es: '7.000+', en: '7,000+' }, label: { es: 'ayuntamientos con sus cuentas cada año, desde 2014', en: 'town councils with their accounts each year, since 2014' } },
 				{ value: '5 min', label: { es: 'entre cada recogida de datos', en: 'between data collections' } },
 				{ value: '19', label: { es: 'decisiones documentadas', en: 'documented decisions' } },
 			],
@@ -944,16 +951,16 @@ export const skills: { id: SkillGroup; label: Text; items: string[] }[] = [
 		label: { es: 'IA, datos y automatización', en: 'AI, data & automation' },
 		items: ['n8n', 'OpenAI API', 'Claude API', 'Gemini API', 'Power BI', 'Pentaho (ETL)', 'JSON', 'REST'],
 	},
-	{ id: 'backend', label: { es: 'Backend', en: 'Backend' }, items: ['Java', 'Spring Boot', 'Kafka', 'Python', 'Django', 'FastAPI', 'Node.js', 'PHP', 'Laravel', 'PostgreSQL', 'MySQL'] },
+	{ id: 'backend', label: { es: 'Backend', en: 'Backend' }, items: ['Java', 'Spring Boot', 'Kafka', 'Python', 'Django', 'FastAPI', 'Celery', 'Node.js', 'PHP', 'Laravel', 'PostgreSQL', 'Redis', 'MySQL'] },
 	{
 		id: 'frontend',
 		label: { es: 'Frontend', en: 'Frontend' },
-		items: ['TypeScript', 'JavaScript', 'Angular', 'React', 'Next.js', 'Astro', 'Tailwind CSS', 'Three.js', 'GSAP', 'Vite', 'HTML', 'CSS/Sass'],
+		items: ['TypeScript', 'JavaScript', 'Angular', 'React', 'Next.js', 'Astro', 'Tailwind CSS', 'Three.js', 'GSAP', 'Leaflet', 'Vite', 'HTML', 'CSS/Sass'],
 	},
 	{
 		id: 'integrations',
 		label: { es: 'Integraciones', en: 'Integrations' },
-		items: ['Shopify (Liquid, GraphQL)', 'Telegram Bot API', 'Google Places API', 'Resend'],
+		items: ['Shopify (Liquid, GraphQL)', 'Stripe', 'Telegram Bot API', 'Google Places API', 'Resend'],
 	},
 	{ id: 'tools', label: { es: 'Herramientas', en: 'Tools' }, items: ['Git', 'GitHub Actions', 'Docker', 'Kubernetes', 'AWS', 'Terraform', 'OpenTelemetry', 'Grafana', 'Vercel'] },
 ];
@@ -964,6 +971,12 @@ export const skills: { id: SkillGroup; label: Text; items: string[] }[] = [
  * web enseñe solo lo que se ve en Mis trabajos
  */
 export const cvOnly = ['JSON', 'REST', 'Vite', 'HTML', 'CSS/Sass', 'Power BI', 'Pentaho (ETL)'];
+
+/**
+ * Salen en el Stack de la web pero no en el CV, que tiene que caber en una
+ * página: lo que ya se ve en Mis trabajos y pesa menos como palabra clave
+ */
+export const webOnly: string[] = ['Leaflet', 'Stripe', 'Redis', 'Celery'];
 
 /** Lo que estoy aprendiendo: sale en el portfolio (New horizons), no en el CV */
 export const learning = ['Supabase'];
