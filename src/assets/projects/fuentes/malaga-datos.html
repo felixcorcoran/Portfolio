@@ -1,0 +1,195 @@
+<!--
+  Imagen de Málaga en datos en Mis trabajos (src/assets/projects/malaga-datos.jpg y malaga-datos-en.jpg).
+  Se renderiza a 1200x750 con deviceScaleFactor 2 (2400x1500): ?lang=es o ?lang=en.
+  Colores y tipografía de malaga-en-datos (papel cálido, naranja de la marca, Inter).
+-->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #faf8f5; --surface: #f3f0eb; --fg: #1c1917; --muted: #57534e; --soft: #78716c;
+    --line: #e2ddd5; --accent: #c2410c; --accent-soft: #fde4d3; --track: #ebe7e1;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 750px; overflow: hidden; }
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; color: var(--fg);
+    background:
+      radial-gradient(60% 70% at 78% 50%, #f6e9dc 0%, rgb(246 233 220 / 0) 70%),
+      radial-gradient(40% 50% at 6% 100%, #f1ede7 0%, rgb(241 237 231 / 0) 70%),
+      var(--bg);
+    position: relative; -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgb(28 25 23 / .09) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(70% 80% at 72% 50%, #000 0%, transparent 75%);
+  }
+  .brand { position: absolute; left: 72px; top: 58px; font-weight: 700; font-size: 22px; letter-spacing: -.02em; }
+  .brand span { color: var(--accent); }
+
+  .copy { position: absolute; left: 72px; top: 196px; width: 560px; }
+  h1 {
+    font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 600;
+    font-size: 92px; line-height: .98; letter-spacing: -.048em;
+  }
+  h1 em { font-style: normal; position: relative; white-space: nowrap; }
+  h1 em::after {
+    content: ''; position: absolute; left: -2px; right: 8px; bottom: .06em; height: .2em; z-index: -1;
+    background: var(--accent-soft); border-radius: 3px;
+  }
+  .sub { margin-top: 36px; font-size: 22px; line-height: 1.45; color: var(--muted); letter-spacing: -.01em; width: 470px; }
+  .sub b { color: var(--fg); font-weight: 600; }
+
+  .foot { position: absolute; left: 72px; bottom: 56px; font-size: 15px; color: var(--soft); letter-spacing: .01em; }
+
+  /* ---- La escena ---- */
+  .scene { position: absolute; left: 650px; top: 0; width: 520px; height: 750px; }
+
+  .card {
+    position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 22px;
+    box-shadow: 0 50px 90px -40px rgb(28 25 23 / .32), 0 12px 24px -16px rgb(28 25 23 / .14);
+  }
+  .park { left: 14px; top: 96px; width: 490px; padding: 24px 26px 22px; }
+  .park-head { display: flex; justify-content: space-between; align-items: flex-start; }
+  .label { font-size: 13px; color: var(--soft); letter-spacing: .02em; }
+  .park h3 { margin-top: 4px; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+  .free { text-align: right; }
+  .free b { display: block; font-size: 38px; font-weight: 700; letter-spacing: -.03em; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+  .free small { font-size: 13px; color: var(--soft); }
+
+  .chart { position: relative; margin-top: 22px; height: 150px; display: flex; align-items: flex-end; gap: 6px; }
+  .chart i { flex: 1; border-radius: 4px 4px 2px 2px; background: #d9d3ca; }
+  .chart i.past { background: #c9c1b6; }
+  .chart i.now { background: var(--accent); }
+  .chart i.fc { background: repeating-linear-gradient(135deg, #f4c6a6 0 4px, #fbe3d2 4px 8px); }
+  .full { position: absolute; left: 0; right: 0; top: 10px; border-top: 1.5px dashed #b8afa3; }
+  .full span { position: absolute; right: 0; top: -20px; font-size: 12px; color: var(--soft); }
+  .nowtag { position: absolute; top: -6px; transform: translateX(-50%); background: var(--fg); color: #fafaf9; font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .hours { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .legend { margin-top: 16px; display: flex; gap: 18px; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; }
+
+  .money { left: 70px; top: 470px; width: 400px; padding: 20px 22px 20px; }
+  .money .row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
+  .money h4 { font-size: 16px; font-weight: 600; }
+  .money .val { font-size: 15px; color: var(--soft); }
+  .money .val b { font-size: 20px; color: var(--fg); font-weight: 700; margin-right: 6px; }
+  .bar { position: relative; margin-top: 12px; height: 8px; border-radius: 99px; background: var(--track); }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--accent); }
+  .bar u { position: absolute; top: -5px; width: 2.5px; height: 18px; background: var(--fg); border-radius: 2px; }
+  .money p { margin-top: 12px; font-size: 13px; color: var(--soft); line-height: 1.4; }
+
+  .toast {
+    position: absolute; right: -18px; top: 628px; display: flex; align-items: center; gap: 12px;
+    background: var(--fg); color: #fafaf9; border-radius: 16px; padding: 13px 18px 13px 14px;
+    box-shadow: 0 30px 60px -28px rgb(28 25 23 / .6);
+    font-size: 15px; font-weight: 600;
+  }
+  .toast .dot { width: 10px; height: 10px; border-radius: 50%; background: #fb923c; box-shadow: 0 0 0 5px rgb(251 146 60 / .25); }
+  .toast small { display: block; font-size: 13px; font-weight: 500; color: #a8a29e; }
+</style>
+</head>
+<body>
+  <div class="brand">Málaga <span data-t="brand"></span></div>
+
+  <div class="copy">
+    <h1 data-t="h1"></h1>
+    <p class="sub" data-t="sub"></p>
+  </div>
+  <p class="foot" data-t="foot"></p>
+
+  <div class="scene">
+    <div class="card park">
+      <div class="park-head">
+        <div><p class="label" data-t="parkLabel"></p><h3 data-t="park"></h3></div>
+        <div class="free"><b>42</b><small data-t="freeLabel"></small></div>
+      </div>
+      <div class="chart" id="chart">
+        <div class="full"><span data-t="fullLabel"></span></div>
+      </div>
+      <div class="hours"><span>8:00</span><span>11:00</span><span>14:00</span><span>17:00</span><span>20:00</span></div>
+      <div class="legend">
+        <span><i style="background:#c9c1b6"></i><span data-t="lgPast"></span></span>
+        <span><i style="background:var(--accent)"></i><span data-t="lgNow"></span></span>
+        <span><i style="background:repeating-linear-gradient(135deg,#f4c6a6 0 3px,#fbe3d2 3px 6px)"></i><span data-t="lgFc"></span></span>
+      </div>
+    </div>
+
+    <div class="card money">
+      <p class="label" data-t="moneyLabel"></p>
+      <div class="row"><h4 data-t="city"></h4><span class="val"><b data-t="spend"></b><span data-t="typical"></span></span></div>
+      <div class="bar"><i style="width:72%"></i><u style="left:59.7%"></u></div>
+      <p data-t="moneyNote"></p>
+    </div>
+
+    <div class="toast"><span class="dot"></span><div><span data-t="saved"></span><small data-t="savedSub"></small></div></div>
+  </div>
+
+<script>
+  // Ocupación de un sábado, de 8:00 a 21:00 por medias horas: lo guardado, ahora y la previsión
+  const occ = [18,22,28,35,44,55,63,72,80,86,90,93,92,88,84,82,85,89,92,90,84,76,66,55,44,36];
+  const nowIdx = 15;
+  const chart = document.getElementById('chart');
+  occ.forEach((v, i) => {
+    const b = document.createElement('i');
+    b.style.height = v + '%';
+    b.className = i < nowIdx ? 'past' : i === nowIdx ? 'now' : 'fc';
+    chart.appendChild(b);
+  });
+
+  const T = {
+    es: {
+      brand: 'en datos',
+      h1: 'Los datos de<br>Málaga, con<br><em>memoria.</em>',
+      sub: 'Guarda lo que publica la ciudad <b>cada 5 minutos</b> y explica las cuentas de <b>más de 7.000 ayuntamientos</b>.',
+      foot: 'Datos abiertos · Django y PostgreSQL',
+      parkLabel: 'Aparcamiento · sábado',
+      park: 'Alcazaba',
+      freeLabel: 'plazas libres',
+      fullLabel: 'Completo',
+      lgPast: 'Guardado', lgNow: 'Ahora', lgFc: 'Previsión',
+      moneyLabel: 'Gasto por habitante · 2025',
+      city: 'Málaga',
+      spend: '1.579 €',
+      typical: 'típico: 1.310 €',
+      moneyNote: 'La marca es la mediana de los municipios de su tamaño en Andalucía.',
+      saved: 'Datos nuevos guardados',
+      savedSub: 'Hace 5 min · también por RSS',
+    },
+    en: {
+      brand: 'en datos',
+      h1: 'Málaga’s<br>data, with a<br><em>memory.</em>',
+      sub: 'Keeps what the city publishes <b>every 5 minutes</b> and explains the accounts of <b>7,000+ town councils</b>.',
+      foot: 'Open data · Django and PostgreSQL',
+      parkLabel: 'Car park · Saturday',
+      park: 'Alcazaba',
+      freeLabel: 'free spaces',
+      fullLabel: 'Full',
+      lgPast: 'Stored', lgNow: 'Now', lgFc: 'Forecast',
+      moneyLabel: 'Spending per person · 2025',
+      city: 'Málaga',
+      spend: '€1,579',
+      typical: 'typical: €1,310',
+      moneyNote: 'The mark is the median of councils its size in Andalucía.',
+      saved: 'New data stored',
+      savedSub: '5 min ago · also by RSS',
+    },
+  };
+  const lang = new URLSearchParams(location.search).get('lang') || 'es';
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = T[lang][el.dataset.t]; });
+  // La etiqueta «Ahora» sobre su barra
+  const nowBar = chart.querySelectorAll('i')[nowIdx];
+  const tag = document.createElement('span');
+  tag.className = 'nowtag'; tag.textContent = '15:30';
+  tag.style.left = (nowBar.offsetLeft + nowBar.offsetWidth / 2) + 'px';
+  tag.style.top = (nowBar.offsetTop - 26) + 'px';
+  chart.appendChild(tag);
+</script>
+</body>
+</html>
