@@ -1,0 +1,13 @@
+---
+/**
+ * Un caso con dirección propia (/caso/plataforma, /caso/inbox…): la portada
+ * con ese caso ya abierto. Sirve para compartirlo donde se quita el #caso-…
+ * (LinkedIn), con su título, su resumen y su captura en la vista previa.
+ */
+import Portfolio from '../../components/Portfolio.astro';
+import { casePaths } from '../../data/perfil';
+
+export const prerender = true;
+export const getStaticPaths = casePaths;
+---
+<Portfolio lang="es" caso={Astro.params.caso} />

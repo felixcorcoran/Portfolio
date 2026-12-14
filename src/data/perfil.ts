@@ -1017,3 +1017,10 @@ export const languages = [
 	{ name: { es: 'Español', en: 'Spanish' }, level: { es: 'Nativo', en: 'Native' } },
 	{ name: { es: 'Inglés', en: 'English' }, level: { es: 'Nativo', en: 'Native' } },
 ];
+
+/**
+ * Las direcciones /caso/<proyecto> (src/pages/caso/[caso].astro): una por cada
+ * proyecto con caso y ficha web; <proyecto> es el nombre de su captura.
+ */
+export const casePaths = () =>
+	projects.filter((p) => p.case && p.web?.image).map((p) => ({ params: { caso: p.web.image } }));

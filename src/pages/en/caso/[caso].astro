@@ -1,0 +1,9 @@
+---
+/** /en/caso/<proyecto>: lo mismo que src/pages/caso/[caso].astro, en inglés */
+import Portfolio from '../../../components/Portfolio.astro';
+import { casePaths } from '../../../data/perfil';
+
+export const prerender = true;
+export const getStaticPaths = casePaths;
+---
+<Portfolio lang="en" caso={Astro.params.caso} />

@@ -17,16 +17,22 @@ import { persona, projects, experience, skills, cvOnly, learning, education, pic
 import { techIcon } from '../data/iconos';
 import Casos from './Casos.astro';
 
-const { lang = 'es' } = Astro.props;
+// caso: en /caso/<caso> (src/pages/caso/[caso].astro), la página llega con
+// ese caso ya abierto y con su propio título e imagen al compartirla, porque
+// LinkedIn y otras redes quitan el #caso-… de los enlaces
+const { lang = 'es', caso = null } = Astro.props;
 const t = useTranslations(lang);
-const title = lang === 'en'
+let title = lang === 'en'
     ? 'Félix Corcoran | Full Stack Developer & AI Integration'
     : 'Félix Corcoran | Desarrollador full stack e integración de IA';
+let description = t('seo.description');
 
 const site = Astro.site ?? new URL('https://dev.felixcorcoran.es');
-const urlEs = new URL('/', site).href;
-const urlEn = new URL('/en/', site).href;
+const casePath = caso ? `caso/${caso}/` : '';
+const urlEs = new URL(`/${casePath}`, site).href;
+const urlEn = new URL(`/en/${casePath}`, site).href;
 const canonical = lang === 'en' ? urlEn : urlEs;
+let ogImage = { src: new URL('/og.png', site).href, width: 1200, height: 630 };
 const cv = lang === 'en'
     ? { href: '/resume-felix-corcoran.pdf', file: 'Resume-Felix-Corcoran.pdf' }
     : { href: '/cv-felix-corcoran.pdf', file: 'CV-Felix-Corcoran.pdf' };
@@ -65,6 +71,17 @@ const cards = ordered.map((p, i) => ({
     caseId: p.case ? `caso-${p.web.image ?? i}` : null,
     case: p.case ?? null,
 }));
+
+// La página de un caso: su nombre, su resumen y su captura al compartirla
+const shared = caso ? cards.find((c) => c.caseId === `caso-${caso}`) : null;
+if (shared) {
+    title = `${shared.name.replace('​', '')} · Félix Corcoran`;
+    description = shared.summary;
+    if (shared.image) {
+        const img = await getImage({ src: shared.image, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg' });
+        ogImage = { src: new URL(img.src, site).href, width: 1200, height: 630 };
+    }
+}
 
 // ---------- Galería: webs de clientes ----------
 const clientSites = [
@@ -130,7 +147,7 @@ const linkedinPath = 'M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-
 const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.6.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.1 0 4.8-2.8 5.7-5.5 6 .5.4.9 1.1.9 2.3v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3';
 ---
 
-<html lang={lang}>
+<html lang={lang} data-caso={shared?.caseId}>
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -138,7 +155,7 @@ const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="generator" content={Astro.generator} />
-        <meta name="description" content={t('seo.description')} />
+        <meta name="description" content={description} />
         <meta name="theme-color" content="#0a0a0b" />
         <title>{title}</title>
         <link rel="canonical" href={canonical} />
@@ -148,11 +165,11 @@ const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4
         <meta property="og:type" content="website" />
         <meta property="og:url" content={canonical} />
         <meta property="og:title" content={title} />
-        <meta property="og:description" content={t('seo.description')} />
+        <meta property="og:description" content={description} />
         <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'es_ES'} />
-        <meta property="og:image" content={new URL('/og.png', site).href} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" content={ogImage.src} />
+        <meta property="og:image:width" content={String(ogImage.width)} />
+        <meta property="og:image:height" content={String(ogImage.height)} />
         <meta name="twitter:card" content="summary_large_image" />
         <!-- Con movimiento, la portada empieza oculta para entrar animada. Si el
              script no llega en 2,5 s, se enseña igual (nunca se queda en blanco) -->
@@ -182,8 +199,8 @@ const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4
             </nav>
             <div class="nav-end">
                 <div class="nav-lang">
-                    <a href="/" hreflang="es" aria-current={lang === 'es' ? 'page' : undefined}>ES</a>
-                    <a href="/en/" hreflang="en" aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
+                    <a href={`/${casePath}`} hreflang="es" aria-current={lang === 'es' ? 'page' : undefined}>ES</a>
+                    <a href={`/en/${casePath}`} hreflang="en" aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
                 </div>
                 <a class="nav-cv" href={cv.href} download={cv.file}>{t('btn.cv')} <span aria-hidden="true">↓</span></a>
             </div>
