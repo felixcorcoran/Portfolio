@@ -353,9 +353,9 @@ export const projects: Project[] = [
 	},
 	{
 		name: 'Inbox Agent',
-		url: 'https://inbox-agent-rust.vercel.app/demo',
-		// En el CV, «Ver la demo» en vez de la dirección larga de Vercel
-		cvUrl: { es: 'https://inbox-agent-rust.vercel.app/demo', en: 'https://inbox-agent-rust.vercel.app/en/demo' },
+		url: 'https://inbox.felixcorcoran.es/demo',
+		// En el CV, «Ver la demo», cada idioma a su versión
+		cvUrl: { es: 'https://inbox.felixcorcoran.es/demo', en: 'https://inbox.felixcorcoran.es/en/demo' },
 		repo: 'https://github.com/felixcorcoran/inbox-agent',
 		summary: {
 			es: 'Recepción con IA para pequeños negocios: un agente prepara la respuesta y la cita, y una persona la aprueba.',
@@ -444,7 +444,7 @@ export const projects: Project[] = [
 			tag: { es: 'Agentes de IA', en: 'AI agents' },
 			hover: { es: 'Pruébalo sin registro', en: 'Try it, no sign-up' },
 			action: 'explore',
-			url: { es: 'https://inbox-agent-rust.vercel.app/demo', en: 'https://inbox-agent-rust.vercel.app/en/demo' },
+			url: { es: 'https://inbox.felixcorcoran.es/demo', en: 'https://inbox.felixcorcoran.es/en/demo' },
 			mark: '@',
 			image: 'inbox',
 		},
