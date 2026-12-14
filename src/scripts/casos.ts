@@ -9,7 +9,8 @@
  * - «Siguiente caso»: el nuevo sube desde abajo, sin pasar por la página.
  * - Cerrar (Esc, la cruz o al volver atrás en el móvil): vuelve a la tarjeta.
  *
- * El enlace a cada caso es la página con #caso-<proyecto>: se puede mandar.
+ * El enlace a cada caso es la página con #caso-<proyecto>, o /caso/<proyecto>
+ * para compartirlo donde se quita el # (LinkedIn): las dos lo abren al llegar.
  * Con «reducir movimiento» se abre y se cierra sin animación.
  */
 import gsap from 'gsap';
@@ -23,6 +24,19 @@ const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog[data-ca
 type State = { lenis: Lenis | null; io: IntersectionObserver[]; tl: gsap.core.Timeline | null; off: (() => void)[] };
 const state = new Map<HTMLDialogElement, State>();
 let busy = false;
+
+// En /caso/<proyecto> la dirección sigue al caso abierto (/caso/inbox…) y al
+// cerrar vuelve a la portada; en la portada, el caso va tras el # (#caso-inbox)
+const home = location.pathname.replace(/caso\/[^/]+\/?$/, '');
+const casePage = home !== location.pathname;
+const caseUrl = (id: string) => (casePage ? `${home}caso/${id.replace(/^caso-/, '')}/` : `#${id}`);
+// ES/EN llevan al mismo caso en el otro idioma, o a la portada si no hay ninguno abierto
+const syncLang = (path: string) => {
+    if (!casePage) return;
+    document.querySelectorAll<HTMLAnchorElement>('.nav-lang a').forEach((a) => {
+        a.href = (a.hreflang === 'en' ? '/en/' : '/') + path;
+    });
+};
 
 const cardOf = (id: string) => document.querySelector<HTMLElement>(`[data-pcard] [data-case-open="${id}"]`)?.closest<HTMLElement>('[data-pcard]') ?? null;
 const inView = (r: DOMRect) => r.bottom > 0 && r.top < innerHeight && r.width > 0;
@@ -181,7 +195,8 @@ function open(dialog: HTMLDialogElement, opts: { from?: HTMLElement | null; repl
     if (!opts.replace) document.dispatchEvent(new CustomEvent('case:open'));
     dialog.showModal();
     mount(dialog);
-    history.replaceState(history.state, '', `#${dialog.id}`);
+    history.replaceState(history.state, '', caseUrl(dialog.id) + (casePage ? location.search : ''));
+    syncLang(`caso/${dialog.id.replace(/^caso-/, '')}/`);
 
     if (reduce) {
         opts.replace?.close();
@@ -237,7 +252,8 @@ dialogs.forEach((dialog) => {
         if (!dialogs.some((d) => d.open)) {
             root.classList.remove('case-open');
             document.dispatchEvent(new CustomEvent('case:close'));
-            if (location.hash === `#${dialog.id}`) history.replaceState(history.state, '', location.pathname + location.search);
+            if (casePage) { history.replaceState(history.state, '', home + location.search); syncLang(''); }
+            else if (location.hash === `#${dialog.id}`) history.replaceState(history.state, '', location.pathname + location.search);
         }
     });
     dialog.querySelector('[data-case-close]')?.addEventListener('click', (e) => { e.preventDefault(); close(dialog); });
@@ -274,9 +290,9 @@ document.querySelectorAll<HTMLElement>('[data-case-open]').forEach((btn) => {
     });
 });
 
-// Llegando con #caso-…: se abre ese caso
+// Llegando con #caso-… o a /caso/<proyecto>: se abre ese caso
 const fromHash = () => {
-    const d = dialogs.find((x) => `#${x.id}` === location.hash);
+    const d = dialogs.find((x) => `#${x.id}` === location.hash || x.id === root.dataset.caso);
     if (d && !d.open) open(d);
 };
 if (document.readyState === 'complete') fromHash();

@@ -353,9 +353,9 @@ export const projects: Project[] = [
 	},
 	{
 		name: 'Inbox Agent',
-		url: 'https://inbox-agent-rust.vercel.app/demo',
-		// En el CV, «Ver la demo» en vez de la dirección larga de Vercel
-		cvUrl: { es: 'https://inbox-agent-rust.vercel.app/demo', en: 'https://inbox-agent-rust.vercel.app/en/demo' },
+		url: 'https://inbox.felixcorcoran.es/demo',
+		// En el CV, «Ver la demo», cada idioma a su versión
+		cvUrl: { es: 'https://inbox.felixcorcoran.es/demo', en: 'https://inbox.felixcorcoran.es/en/demo' },
 		repo: 'https://github.com/felixcorcoran/inbox-agent',
 		summary: {
 			es: 'Recepción con IA para pequeños negocios: un agente prepara la respuesta y la cita, y una persona la aprueba.',
@@ -444,7 +444,7 @@ export const projects: Project[] = [
 			tag: { es: 'Agentes de IA', en: 'AI agents' },
 			hover: { es: 'Pruébalo sin registro', en: 'Try it, no sign-up' },
 			action: 'explore',
-			url: { es: 'https://inbox-agent-rust.vercel.app/demo', en: 'https://inbox-agent-rust.vercel.app/en/demo' },
+			url: { es: 'https://inbox.felixcorcoran.es/demo', en: 'https://inbox.felixcorcoran.es/en/demo' },
 			mark: '@',
 			image: 'inbox',
 		},
@@ -1017,3 +1017,10 @@ export const languages = [
 	{ name: { es: 'Español', en: 'Spanish' }, level: { es: 'Nativo', en: 'Native' } },
 	{ name: { es: 'Inglés', en: 'English' }, level: { es: 'Nativo', en: 'Native' } },
 ];
+
+/**
+ * Las direcciones /caso/<proyecto> (src/pages/caso/[caso].astro): una por cada
+ * proyecto con caso y ficha web; <proyecto> es el nombre de su captura.
+ */
+export const casePaths = () =>
+	projects.filter((p) => p.case && p.web?.image).map((p) => ({ params: { caso: p.web.image } }));

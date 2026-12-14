@@ -1,0 +1,99 @@
+<!--
+  Imagen al compartir el CV (public/og-cv.jpg y public/og-cv-en.jpg), la que sale
+  en LinkedIn con el enlace dev.felixcorcoran.es/cv.
+  Se renderiza a 1200x630 con deviceScaleFactor 2 y se reduce a 1200x630:
+  ?lang=es|en&img=<ruta absoluta del PNG de la primera página del CV>
+  (pdftoppm -r 110 -f 1 -l 1 -png public/cv-felix-corcoran.pdf cv-es).
+  Las fuentes se cargan desde node_modules del portfolio (rutas file:// absolutas: ajústalas a tu equipo).
+-->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Sora'; font-weight: 300; src: url(file:///home/user/Portfolio/node_modules/@fontsource/sora/files/sora-latin-300-normal.woff2); }
+  @font-face { font-family: 'Sora'; font-weight: 400; src: url(file:///home/user/Portfolio/node_modules/@fontsource/sora/files/sora-latin-400-normal.woff2); }
+  @font-face { font-family: 'Sora'; font-weight: 500; src: url(file:///home/user/Portfolio/node_modules/@fontsource/sora/files/sora-latin-500-normal.woff2); }
+  @font-face { font-family: 'Sora'; font-weight: 600; src: url(file:///home/user/Portfolio/node_modules/@fontsource/sora/files/sora-latin-600-normal.woff2); }
+  :root { --bg: #FAF9F6; --text: #171717; --muted: #6B6B6B; --accent: #F28C7A; --ok: #3f8f5f; --rule: rgb(23 23 23 / .1); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: 'Sora', 'Inter', sans-serif; color: var(--text); position: relative; -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(55% 70% at 100% 100%, rgb(255 214 204 / .75) 0%, rgb(255 214 204 / 0) 70%),
+      radial-gradient(35% 45% at 0% 0%, rgb(255 214 204 / .25) 0%, rgb(255 214 204 / 0) 70%),
+      var(--bg);
+  }
+  body::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .12;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='discrete' tableValues='0 1'/%3E%3CfeFuncG type='discrete' tableValues='0 1'/%3E%3CfeFuncB type='discrete' tableValues='0 1'/%3E%3CfeFuncA type='table' tableValues='1 0 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .brand { position: absolute; left: 72px; top: 56px; font-size: 22px; letter-spacing: -.01em; font-weight: 300; }
+  .brand b { font-weight: 600; }
+
+  .copy { position: absolute; left: 72px; top: 150px; width: 600px; }
+  .kicker { font-size: 14px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 12px; }
+  .kicker i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px rgb(242 140 122 / .2); }
+  h1 { margin-top: 24px; font-size: 74px; line-height: 1.02; letter-spacing: -.045em; font-weight: 500; }
+  h1 em { font-style: normal; position: relative; white-space: nowrap; }
+  h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: .02em; height: 3px; background: var(--accent); border-radius: 2px; }
+  .sub { margin-top: 26px; font-size: 20px; line-height: 1.5; color: var(--muted); font-weight: 300; max-width: 500px; }
+  .foot { position: absolute; left: 72px; bottom: 52px; font-size: 15px; color: var(--muted); font-weight: 300; }
+
+  /* ---- El CV, como una hoja ---- */
+  .sheet {
+    position: absolute; left: 744px; top: 64px; width: 400px; aspect-ratio: 909 / 1287;
+    background: #fff center top / cover no-repeat; border-radius: 10px; border: 1px solid var(--rule);
+    transform: rotate(3deg); transform-origin: top left;
+    box-shadow: 0 50px 80px -40px rgb(23 23 23 / .45), 0 8px 20px -12px rgb(23 23 23 / .2);
+  }
+  .sheet.back { left: 724px; top: 86px; transform: rotate(-2deg); background: #fff; opacity: .7; box-shadow: 0 30px 60px -40px rgb(23 23 23 / .3); }
+  .pill {
+    position: absolute; left: 690px; top: 476px; display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 18px 12px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--rule);
+    font-size: 15px; color: var(--muted); box-shadow: 0 20px 40px -24px rgb(23 23 23 / .4);
+  }
+  .pill b { color: var(--text); font-weight: 600; }
+  .pill i { width: 22px; height: 22px; border-radius: 50%; background: var(--ok); display: grid; place-items: center; }
+  .pill svg { width: 13px; height: 13px; }
+</style>
+</head>
+<body>
+  <div class="brand">felix<b>corcoran</b></div>
+  <div class="copy">
+    <div class="kicker"><i></i><span data-t="kicker"></span></div>
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="sub"></p>
+  </div>
+  <div class="foot" data-t="foot"></div>
+
+  <div class="sheet back"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="pill"><i><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></i><span data-t="pill"></span></div>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  const lang = q.get('lang') === 'en' ? 'en' : 'es';
+  const t = {
+    es: {
+      kicker: 'Currículum · PDF',
+      title: 'Mi CV, <em>siempre</em><br><em>al día</em>.',
+      sub: 'Desarrollador full-stack, integración de IA y automatización. Proyectos, experiencia y stack en una página.',
+      foot: 'dev.felixcorcoran.es/cv',
+      pill: '<b>Se genera solo</b> desde mi portfolio',
+    },
+    en: {
+      kicker: 'Resume · PDF',
+      title: 'My resume,<br><em>always up</em><br><em>to date</em>.',
+      sub: 'Full-stack developer, AI integration and automation. Projects, experience and stack on one page.',
+      foot: 'dev.felixcorcoran.es/en/cv',
+      pill: '<b>Built automatically</b> from my portfolio',
+    },
+  }[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t[el.dataset.t]; });
+  if (q.get('img')) document.getElementById('sheet').style.backgroundImage = `url("file://${q.get('img')}")`;
+</script>
+</body>
+</html>

@@ -16,6 +16,8 @@ Las tecnologías de `cvOnly` (en `perfil.ts`) salen en el CV pero no en el Stack
 
 Al cambiar `perfil.ts` o `cv/`, una GitHub Action ([`cv.yml`](.github/workflows/cv.yml)) regenera los dos PDF y los sube al repositorio.
 
+Para compartir el CV, [`/cv`](https://dev.felixcorcoran.es/cv) y [`/en/cv`](https://dev.felixcorcoran.es/en/cv) abren el PDF y llevan su imagen de vista previa (`public/og-cv.jpg`, hecha con [`fuentes/cv.html`](src/assets/projects/fuentes/cv.html)), porque un PDF no trae ninguna.
+
 ## Secciones y animaciones
 
 | Sección | Escritorio | Móvil |
@@ -23,7 +25,7 @@ Al cambiar `perfil.ts` o `cv/`, una GitHub Action ([`cv.yml`](.github/workflows/
 | Portada | Nombre que entra al cargar sobre humo azul con grano que se queda en la parte baja (shader WebGL, [`smoke.ts`](src/scripts/smoke.ts)); con ratón, las letras adelgazan al acercarse el cursor ([`proximity.ts`](src/scripts/proximity.ts), también en el nombre del pie) | Igual, más ligero y sin efecto de letras |
 | Cinta | Dos bandas cruzadas que corren con el scroll | Igual |
 | Mis trabajos | Tarjetas que se apilan: llegan inclinadas en 3D, la captura se descubre y la de debajo se hunde; contador que gira | Carrusel horizontal ([`carrusel.ts`](src/scripts/carrusel.ts)) |
-| Casos (al pulsar «Ver caso») | Ventana sobre la página que crece desde la tarjeta mientras la captura vuela a su sitio; dentro, scroll suave propio, índice con marcador, títulos que se encienden como en Experiencia, la cadena de «Cómo funciona» que se enciende pieza a pieza con un pulso que la recorre y «Siguiente caso» que sube desde abajo ([`casos.ts`](src/scripts/casos.ts), [`Casos.astro`](src/components/Casos.astro)). Cada caso tiene su enlace: `/#caso-<proyecto>` | Igual, con la captura arriba y la cadena en vertical |
+| Casos (al pulsar «Ver caso») | Ventana sobre la página que crece desde la tarjeta mientras la captura vuela a su sitio; dentro, scroll suave propio, índice con marcador, títulos que se encienden como en Experiencia, la cadena de «Cómo funciona» que se enciende pieza a pieza con un pulso que la recorre y «Siguiente caso» que sube desde abajo ([`casos.ts`](src/scripts/casos.ts), [`Casos.astro`](src/components/Casos.astro)). Cada caso tiene su enlace: `/#caso-<proyecto>`, o `/caso/<proyecto>` para compartirlo donde se quita el `#` (LinkedIn), con su título e imagen en la vista previa | Igual, con la captura arriba y la cadena en vertical |
 | Webs para negocios | Tarjetas que se desplazan en horizontal al bajar, con el dominio real y una animación de alambre según el sector ([`motifs.ts`](src/scripts/motifs.ts)) que se acelera con el ratón; la captura sigue al cursor con física y barrido entre webs ([`preview.ts`](src/scripts/preview.ts)) | Igual, sin captura (se toca y abre la web) |
 | Experiencia | El título se enciende letra a letra y queda fijo a la izquierda con contador; línea que se dibuja hasta un marcador fijo a media pantalla y el hito que lo cruza se colorea de izquierda a derecha | Línea a la izquierda, mismo efecto |
 | Stack | Globo de alambre con las tecnologías que se puede arrastrar; se encienden las del grupo activo ([`globe.ts`](src/scripts/globe.ts)) | Lista por grupos |

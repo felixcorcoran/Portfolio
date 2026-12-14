@@ -1,0 +1,49 @@
+---
+/**
+ * /cv y /en/cv: el enlace al CV para compartir. Un PDF no trae imagen de vista
+ * previa, así que LinkedIn dejaba la tarjeta vacía; esta página lleva la suya
+ * (public/og-cv.jpg, hecha con src/assets/projects/fuentes/cv.html) y abre al
+ * momento el PDF de siempre, que la Action mantiene al día.
+ */
+const { lang = 'es' } = Astro.props;
+const site = Astro.site ?? new URL('https://dev.felixcorcoran.es');
+const t = lang === 'en'
+    ? {
+        title: 'Resume · Félix Corcoran',
+        description: 'Full-stack developer, AI integration and automation: projects, experience and stack on one page. Always the latest version.',
+        pdf: '/resume-felix-corcoran.pdf', image: '/og-cv-en.jpg', path: '/en/cv/', open: 'Open the resume (PDF)', locale: 'en_GB',
+    }
+    : {
+        title: 'CV · Félix Corcoran',
+        description: 'Desarrollador full-stack, integración de IA y automatización: proyectos, experiencia y stack en una página. Siempre la última versión.',
+        pdf: '/cv-felix-corcoran.pdf', image: '/og-cv.jpg', path: '/cv/', open: 'Abrir el CV (PDF)', locale: 'es_ES',
+    };
+const url = new URL(t.path, site).href;
+---
+<!doctype html>
+<html lang={lang}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{t.title}</title>
+        <meta name="description" content={t.description} />
+        <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+        <link rel="canonical" href={url} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={url} />
+        <meta property="og:title" content={t.title} />
+        <meta property="og:description" content={t.description} />
+        <meta property="og:locale" content={t.locale} />
+        <meta property="og:image" content={new URL(t.image, site).href} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="robots" content="noindex, follow" />
+        <meta http-equiv="refresh" content={`0; url=${t.pdf}`} />
+        <script is:inline define:vars={{ pdf: t.pdf }}>location.replace(pdf);</script>
+        <style>body { font: 16px system-ui, sans-serif; background: #FAF9F6; color: #171717; display: grid; place-items: center; min-height: 100vh; margin: 0; } a { color: inherit; }</style>
+    </head>
+    <body>
+        <a href={t.pdf}>{t.open}</a>
+    </body>
+</html>
