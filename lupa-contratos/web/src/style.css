@@ -275,7 +275,7 @@ h2 {
 }
 
 .search button:hover {
-	background: var(--accent);
+	background: var(--accent-ink);
 }
 
 .stats {
