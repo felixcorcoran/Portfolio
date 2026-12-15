@@ -668,8 +668,8 @@ export const projects: Project[] = [
 				{
 					title: { es: 'Sin servidor ni base de datos', en: 'No server, no database' },
 					text: {
-						es: 'Los datos cambian una vez al día y son públicos. DuckDB compilado a WebAssembly consulta los Parquet en el navegador, desde una página estática. Como baja cada fichero entero, las adjudicaciones van en 128 cubos por empresa y 128 por órgano: cada ficha baja solo el suyo. Coste cero y nada que se caiga.',
-						en: 'The data changes once a day and is public. DuckDB compiled to WebAssembly queries the Parquet files in the browser, from a static page. Since it downloads each file whole, awards are split into 128 buckets by company and 128 by public body: each page fetches only its own. Zero cost and nothing to go down.',
+						es: 'Los datos cambian una vez al día y son públicos. DuckDB compilado a WebAssembly consulta los Parquet en el navegador, desde una página estática. Como baja cada fichero entero, las adjudicaciones van en 128 cubos por empresa y 128 por órgano, y la búsqueda usa un índice de palabras que apunta a trozos de 100 filas: cada ficha o búsqueda baja solo lo suyo. Coste cero y nada que se caiga.',
+						en: 'The data changes once a day and is public. DuckDB compiled to WebAssembly queries the Parquet files in the browser, from a static page. Since it downloads each file whole, awards are split into 128 buckets by company and 128 by public body, and search uses a word index pointing to 100-row chunks: each page or search fetches only what it needs. Zero cost and nothing to go down.',
 					},
 				},
 				{
