@@ -410,6 +410,9 @@ async function metodo(): Promise<string> {
 		<h2>Cómo leer «una sola oferta»</h2>
 		<p>Es el porcentaje de adjudicaciones en las que el órgano declaró haber recibido una única oferta, sobre las que publican ese dato. Hay motivos legítimos (mercados con pocos proveedores, prórrogas, exclusividad técnica), así que es una señal para revisar el expediente, no una conclusión.</p>
 
+		<h2>Descargar los datos</h2>
+		<p>Los mismos ficheros que consulta esta página, en Parquet: <a href="data/contratos.parquet" download>expedientes</a> (la última versión de cada uno), <a href="data/adjudicaciones.parquet" download>adjudicaciones</a>, <a href="data/empresas.parquet" download>empresas</a> y <a href="data/organos.parquet" download>órganos</a>, y el <a href="data/resumen.json">resumen</a>. Se abren con DuckDB, Python o cualquier herramienta que lea Parquet.</p>
+
 		<h2>Cómo funciona</h2>
 		<p>Una tarea programada en GitHub Actions descarga los ZIP, extrae cada expediente y lo guarda en ficheros Parquet. Esta página los consulta desde tu navegador con DuckDB compilado a WebAssembly, que se descargan una vez al entrar; a partir de ahí, cada búsqueda se resuelve en tu propio navegador. No hay servidor ni base de datos ni registro de lo que buscas, y no cuesta nada mantenerla.</p>
 	</main>`;
