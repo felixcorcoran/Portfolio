@@ -4,7 +4,7 @@ import '@fontsource-variable/archivo';
 import '@fontsource/jetbrains-mono/400.css';
 import './style.css';
 
-import { connect, query, type Row } from './db';
+import { connect, query, tables, type Row } from './db';
 import { code, ESTADO, PROCEDIMIENTO, TIPO } from './codes';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -181,14 +181,13 @@ const placeholder = (slot: string) =>
 async function home(): Promise<string> {
 	const r = await getResumen();
 	afterRender = async () => {
+		const [E, O, D] = await Promise.all([tables.empresas(), tables.organos(), tables.destacadas()]);
 		const [top, solo, grandes] = await Promise.all([
-			query(`SELECT nif, nombre, adjudicaciones, importe, organos FROM empresas ORDER BY importe DESC NULLS LAST LIMIT 8`),
-			query(`SELECT organo, adjudicaciones, oferta_unica, importe FROM organos
+			query(`SELECT nif, nombre, adjudicaciones, importe, organos FROM ${E} ORDER BY importe DESC NULLS LAST LIMIT 8`),
+			query(`SELECT organo, adjudicaciones, oferta_unica, importe FROM ${O}
 				WHERE adjudicaciones >= 10 AND oferta_unica IS NOT NULL
 				ORDER BY oferta_unica DESC, adjudicaciones DESC LIMIT 8`),
-			query(`SELECT ${AWARD_COLS} FROM adjudicaciones
-				WHERE fecha <= current_date AND fecha >= (SELECT max(fecha) FROM adjudicaciones WHERE fecha <= current_date) - INTERVAL 30 DAY
-				ORDER BY importe DESC NULLS LAST LIMIT 10`),
+			query(`SELECT ${AWARD_COLS} FROM ${D} ORDER BY importe DESC NULLS LAST`),
 		]);
 		fill('top', `<ol class="rank">${top
 			.map(
@@ -250,14 +249,15 @@ async function search(q: string): Promise<string> {
 	}
 	const like = `%${term}%`;
 	const nif = term.toUpperCase().replace(/[^A-Z0-9]/g, '');
+	const [E, O, A] = await Promise.all([tables.empresas(), tables.organos(), tables.adjudicaciones()]);
 	const [empresas, organos, contratos] = await Promise.all([
 		query(
-			`SELECT nif, nombre, adjudicaciones, importe FROM empresas
+			`SELECT nif, nombre, adjudicaciones, importe FROM ${E}
 			WHERE nif = ? OR nombre ILIKE ? ORDER BY (nif = ?) DESC, importe DESC NULLS LAST LIMIT 20`,
 			nif, like, nif,
 		),
-		query(`SELECT organo, adjudicaciones, importe FROM organos WHERE organo ILIKE ? ORDER BY importe DESC NULLS LAST LIMIT 20`, like),
-		query(`SELECT ${AWARD_COLS} FROM adjudicaciones WHERE objeto ILIKE ? ORDER BY fecha DESC LIMIT 30`, like),
+		query(`SELECT organo, adjudicaciones, importe FROM ${O} WHERE organo ILIKE ? ORDER BY importe DESC NULLS LAST LIMIT 20`, like),
+		query(`SELECT ${AWARD_COLS} FROM ${A} WHERE objeto ILIKE ? ORDER BY fecha DESC LIMIT 30`, like),
 	]);
 	const list = (rows: Row[], fn: (r: Row) => string) =>
 		rows.length ? `<ul class="hits">${rows.map(fn).join('')}</ul>` : empty('Nada con ese texto.');
@@ -279,22 +279,23 @@ async function search(q: string): Promise<string> {
 }
 
 async function empresa(nif: string): Promise<string> {
-	const [e] = await query(`SELECT *, strftime(primera, '%Y-%m-%d') AS d1, strftime(ultima, '%Y-%m-%d') AS d2 FROM empresas WHERE nif = ?`, nif);
+	const [E, A] = await Promise.all([tables.empresas(), tables.deEmpresa(nif)]);
+	const [e] = await query(`SELECT *, strftime(primera, '%Y-%m-%d') AS d1, strftime(ultima, '%Y-%m-%d') AS d2 FROM ${E} WHERE nif = ?`, nif);
 	if (!e) return `${header()}<main id="main" class="narrow"><h1 class="page">No está en los datos</h1>${empty(`No hay adjudicaciones a ${nif} en los datos cargados.`)}${searchBox()}</main>`;
 	const [nombres, organos, meses, lista] = await Promise.all([
-		query(`SELECT adjudicatario AS nombre, count(*) AS n FROM adjudicaciones WHERE adjudicatario_nif = ? GROUP BY 1 ORDER BY 2 DESC`, nif),
+		query(`SELECT adjudicatario AS nombre, count(*) AS n FROM ${A} WHERE adjudicatario_nif = ? GROUP BY 1 ORDER BY 2 DESC`, nif),
 		query(
 			`SELECT organo, count(*) AS n, sum(importe) AS importe,
-				sum(importe) / (SELECT sum(importe) FROM adjudicaciones WHERE adjudicatario_nif = ?) AS peso
-			FROM adjudicaciones WHERE adjudicatario_nif = ? GROUP BY 1 ORDER BY importe DESC NULLS LAST LIMIT 12`,
+				sum(importe) / (SELECT sum(importe) FROM ${A} WHERE adjudicatario_nif = ?) AS peso
+			FROM ${A} WHERE adjudicatario_nif = ? GROUP BY 1 ORDER BY importe DESC NULLS LAST LIMIT 12`,
 			nif, nif,
 		),
 		query(
 			`SELECT strftime(date_trunc('month', fecha), '%Y-%m') AS mes, count(*) AS n, sum(importe) AS importe
-			FROM adjudicaciones WHERE adjudicatario_nif = ? AND fecha <= current_date AND fecha >= DATE '2000-01-01' GROUP BY 1 ORDER BY 1`,
+			FROM ${A} WHERE adjudicatario_nif = ? AND fecha <= current_date AND fecha >= DATE '2000-01-01' GROUP BY 1 ORDER BY 1`,
 			nif,
 		),
-		query(`SELECT ${AWARD_COLS} FROM adjudicaciones WHERE adjudicatario_nif = ? ORDER BY fecha DESC NULLS LAST LIMIT 100`, nif),
+		query(`SELECT ${AWARD_COLS} FROM ${A} WHERE adjudicatario_nif = ? ORDER BY fecha DESC NULLS LAST LIMIT 100`, nif),
 	]);
 	const solo = lista.filter((r) => r.ofertas != null);
 	const unica = solo.length ? solo.filter((r) => r.ofertas === 1).length / solo.length : null;
@@ -328,19 +329,20 @@ async function empresa(nif: string): Promise<string> {
 }
 
 async function organo(name: string): Promise<string> {
-	const [o] = await query(`SELECT * FROM organos WHERE organo = ?`, name);
+	const [O, A] = await Promise.all([tables.organos(), tables.deOrgano(name)]);
+	const [o] = await query(`SELECT * FROM ${O} WHERE organo = ?`, name);
 	if (!o) return `${header()}<main id="main" class="narrow"><h1 class="page">No está en los datos</h1>${empty('Ese órgano no aparece en los datos cargados.')}${searchBox()}</main>`;
 	const [proveedores, porProc, lista] = await Promise.all([
 		query(
 			`SELECT adjudicatario_nif AS nif, any_value(adjudicatario) AS nombre, count(*) AS n, sum(importe) AS importe
-			FROM adjudicaciones WHERE organo = ? GROUP BY 1 ORDER BY importe DESC NULLS LAST LIMIT 12`,
+			FROM ${A} WHERE organo = ? GROUP BY 1 ORDER BY importe DESC NULLS LAST LIMIT 12`,
 			name,
 		),
 		query(
-			`SELECT procedimiento, count(*) AS n, sum(importe) AS importe FROM adjudicaciones WHERE organo = ? GROUP BY 1 ORDER BY 2 DESC`,
+			`SELECT procedimiento, count(*) AS n, sum(importe) AS importe FROM ${A} WHERE organo = ? GROUP BY 1 ORDER BY 2 DESC`,
 			name,
 		),
-		query(`SELECT ${AWARD_COLS} FROM adjudicaciones WHERE organo = ? ORDER BY fecha DESC NULLS LAST LIMIT 100`, name),
+		query(`SELECT ${AWARD_COLS} FROM ${A} WHERE organo = ? ORDER BY fecha DESC NULLS LAST LIMIT 100`, name),
 	]);
 	// El peso de cada proveedor, sobre el importe del órgano contado una vez por
 	// expediente y lote (en acuerdos marco cada empresa lleva el total).

@@ -13,8 +13,8 @@ Hacienda (ZIP ATOM/CODICE) ──▶ GitHub Actions ──▶ Parquet ──▶ 
 
 1. **`etl/download.py`** lee la página oficial y baja los ZIP desde el año indicado: el anual de los años cerrados y los mensuales del año en curso. Los que ya están no se vuelven a bajar, salvo los dos últimos meses, que la Plataforma sigue ampliando.
 2. **`etl/parse.py`** recorre cada ATOM con `iterparse` (memoria constante) y saca un expediente por entrada y un resultado por lote. Solo extrae lo que dice el expediente: si un campo falta, queda vacío.
-3. **`etl/build.py`** deja la versión más reciente de cada expediente, agrupa las empresas por NIF normalizado y escribe cuatro Parquet (`contratos`, `adjudicaciones`, `empresas`, `organos`) más un `resumen.json`.
-4. **`web/`** es una página estática (Vite + TypeScript, sin framework). DuckDB-WASM baja los Parquet que usa la web (`adjudicaciones`, `empresas`, `organos`) una vez por visita y a partir de ahí cada consulta es local e inmediata. `contratos.parquet` se publica para descargarlo, pero la web no lo carga. Lo que escribe la persona va siempre como parámetro de una consulta preparada, nunca pegado en el SQL.
+3. **`etl/build.py`** deja la versión más reciente de cada expediente, agrupa las empresas por NIF normalizado y escribe los Parquet: `contratos` y `adjudicaciones` completos, `empresas` y `organos` agregados, `destacadas` para la portada, las adjudicaciones partidas en 32 cubos por empresa (`por_empresa/`) y 32 por órgano (`por_organo/`), y un `resumen.json`.
+4. **`web/`** es una página estática (Vite + TypeScript, sin framework). DuckDB-WASM baja cada Parquet solo cuando una vista lo pide: la portada, `empresas`, `organos` y `destacadas`; la ficha de una empresa, su cubo (FNV-1a del NIF, el mismo cálculo en Python y en TypeScript); la de un órgano, el suyo. La tabla entera de adjudicaciones solo se baja al buscar por el objeto del contrato. `contratos.parquet` se publica para descargarlo, pero la web no lo usa. Lo que escribe la persona va siempre como parámetro de una consulta preparada, nunca pegado en el SQL.
 
 No hay servidor, ni base de datos, ni registro de búsquedas, ni coste.
 
@@ -46,7 +46,7 @@ La Action [`datos.yml`](.github/workflows/datos.yml) hace todo lo anterior cada 
 
 ## Límites conocidos
 
-- **Lectura por rangos.** Con DuckDB-WASM 1.33 cada Parquet se baja entero la primera vez que se consulta, aunque el servidor admite `Range` (medido en local con un servidor que registra cada petición; se probaron `registerFileURL` con y sin `directIO`, `reliableHeadRequests` y `read_parquet` sobre la URL). Por eso la web carga solo las tres tablas ligeras. Si el histórico crece mucho, la salida es partir `adjudicaciones` por año o pasar a lectura por rangos cuando la versión lo haga bien.
+- **Lectura por rangos.** Con DuckDB-WASM 1.33 cada Parquet se baja entero la primera vez que se consulta, aunque el servidor admite `Range` (medido en local con un servidor que registra cada petición; se probaron `registerFileURL` con y sin `directIO`, `reliableHeadRequests` y `read_parquet` sobre la URL). Por eso las adjudicaciones van partidas en cubos por empresa y por órgano, y nada se carga hasta que hace falta. Lo único que crece con el histórico es la búsqueda por objeto, que baja la tabla entera.
 - **Tamaño.** Medido con parte de noviembre de 2026: 20.864 adjudicaciones ocupan 1,3 MB en `adjudicaciones.parquet` (solo las columnas que usa la web y el enlace oficial guardado como su `idEvl`). `DESDE` en la Action controla cuántos años se publican; la Action imprime el tamaño de cada fichero.
 
 ## Alcance

@@ -31,6 +31,19 @@ from parse import entries, parse_entry  # noqa: E402
 
 LOCAL_HEADER = 0x04034B50
 
+# La web baja cada Parquet entero, así que las adjudicaciones se parten en
+# cubos por NIF y por órgano: la ficha de una empresa baja solo su cubo.
+# El cubo es FNV-1a de 32 bits sobre UTF-8, igual que en web/src/db.ts.
+BUCKETS = 32
+
+
+def bucket(key: str | None) -> int:
+    h = 0x811C9DC5
+    for byte in (key or "").encode("utf-8"):
+        h ^= byte
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return h % BUCKETS
+
 
 def atom_files(path: Path) -> Iterator[tuple[str, bytes]]:
     """Cada ATOM del ZIP, de uno en uno: nunca el ZIP entero en memoria (los
@@ -192,6 +205,25 @@ def main() -> None:
                 f"COPY (SELECT * FROM {table} ORDER BY {order}) TO '{target}' "
                 "(FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 50000)"
             )
+
+        # Cubos para las fichas de empresa y de órgano.
+        db.create_function("bucket", bucket, ["VARCHAR"], "INTEGER")
+        db.execute("CREATE TABLE adj_b AS SELECT *, bucket(adjudicatario_nif) AS be, bucket(organo) AS bo FROM adjudicaciones")
+        for kind, col in (("empresa", "be"), ("organo", "bo")):
+            folder = args.out / f"por_{kind}"
+            folder.mkdir(exist_ok=True)
+            for i in range(BUCKETS):
+                db.execute(
+                    f"COPY (SELECT * EXCLUDE (be, bo) FROM adj_b WHERE {col} = {i} ORDER BY fecha DESC) "
+                    f"TO '{folder / f'{i}.parquet'}' (FORMAT parquet, COMPRESSION zstd)"
+                )
+
+        # Lo que enseña la portada: las mayores del último mes con datos.
+        db.execute(
+            f"""COPY (SELECT * FROM adjudicaciones
+                WHERE fecha <= current_date AND fecha >= (SELECT max(fecha) FROM adjudicaciones WHERE fecha <= current_date) - INTERVAL 30 DAY
+                ORDER BY importe DESC NULLS LAST LIMIT 10) TO '{args.out / "destacadas.parquet"}' (FORMAT parquet)"""
+        )
 
         resumen = db.execute(
             """SELECT
