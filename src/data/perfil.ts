@@ -655,11 +655,11 @@ export const projects: Project[] = [
 				en: 'Every contract the Spanish public sector awards is published, but as ATOM files in CODICE format inside monthly ZIPs, with each record repeated once per status change and the same company spelled five ways. Asking something as simple as “what has this council awarded to this company, and did anyone else bid?” means processing all of that.',
 			},
 			built: {
-				es: 'Una web pública para responder a esa pregunta. Buscas una empresa por nombre o CIF, un órgano o palabras del objeto del contrato, y ves cuánto se le ha adjudicado, quién se lo adjudica, con qué procedimiento y cuántas ofertas hubo. Cada órgano muestra a quién adjudica y qué parte se lleva su primer proveedor, y la portada señala dónde más se adjudica con una sola oferta. Una página de método explica qué incluye, qué no y cómo leer cada cifra.',
-				en: 'A public website to answer that question. You search a company by name or tax ID, a public body or words from the contract subject, and see how much was awarded, who awarded it, by which procedure and how many bids there were. Each public body shows who it awards to and what share its top supplier takes, and the home page points to where single-bid awards are most common. A method page explains what is included, what isn’t and how to read each figure.',
+				es: 'Una web pública para responder a esa pregunta. Buscas una empresa por nombre o CIF, un órgano o palabras del objeto del contrato, y ves cuánto se le ha adjudicado, quién se lo adjudica, con qué procedimiento y cuántas ofertas hubo y la baja sobre el presupuesto. Cada órgano muestra a quién adjudica y qué parte se lleva su primer proveedor, y la portada señala dónde más se adjudica con una sola oferta. Una página de método explica qué incluye, qué no y cómo leer cada cifra.',
+				en: 'A public website to answer that question. You search a company by name or tax ID, a public body or words from the contract subject, and see how much was awarded, who awarded it, by which procedure and how many bids there were and the discount on the budget. Each public body shows who it awards to and what share its top supplier takes, and the home page points to where single-bid awards are most common. A method page explains what is included, what isn’t and how to read each figure.',
 			},
 			flow: [
-				{ name: { es: 'Hacienda', en: 'Treasury' }, text: { es: 'ZIP con ATOM/CODICE, anuales y mensuales.', en: 'ATOM/CODICE ZIPs, yearly and monthly.' } },
+				{ name: { es: 'Hacienda', en: 'Treasury' }, text: { es: 'Tres fuentes en ATOM/CODICE: Plataforma, autonómicas y menores.', en: 'Three ATOM/CODICE feeds: national, regional and minor contracts.' } },
 				{ name: 'GitHub Actions', text: { es: 'Cada noche baja lo nuevo y lo procesa.', en: 'Every night it fetches what’s new and processes it.' } },
 				{ name: 'Parquet', text: { es: 'Última versión de cada expediente, empresas por NIF.', en: 'Latest version of each record, companies by tax ID.' } },
 				{ name: 'DuckDB-WASM', text: { es: 'SQL en el navegador de quien busca.', en: 'SQL in the visitor’s browser.' } },
@@ -668,8 +668,8 @@ export const projects: Project[] = [
 				{
 					title: { es: 'Sin servidor ni base de datos', en: 'No server, no database' },
 					text: {
-						es: 'Los datos cambian una vez al día y son públicos. DuckDB compilado a WebAssembly consulta los Parquet en el navegador, desde una página estática. Como baja cada fichero entero, las adjudicaciones van en 32 cubos por empresa y 32 por órgano: cada ficha baja solo el suyo. Coste cero y nada que se caiga.',
-						en: 'The data changes once a day and is public. DuckDB compiled to WebAssembly queries the Parquet files in the browser, from a static page. Since it downloads each file whole, awards are split into 32 buckets by company and 32 by public body: each page fetches only its own. Zero cost and nothing to go down.',
+						es: 'Los datos cambian una vez al día y son públicos. DuckDB compilado a WebAssembly consulta los Parquet en el navegador, desde una página estática. Como baja cada fichero entero, las adjudicaciones van en 128 cubos por empresa y 128 por órgano: cada ficha baja solo el suyo. Coste cero y nada que se caiga.',
+						en: 'The data changes once a day and is public. DuckDB compiled to WebAssembly queries the Parquet files in the browser, from a static page. Since it downloads each file whole, awards are split into 128 buckets by company and 128 by public body: each page fetches only its own. Zero cost and nothing to go down.',
 					},
 				},
 				{
