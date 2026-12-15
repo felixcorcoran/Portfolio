@@ -19,6 +19,7 @@ import json
 import struct
 import sys
 import tempfile
+import zipfile
 import zlib
 from collections.abc import Iterator
 from pathlib import Path
@@ -32,6 +33,20 @@ LOCAL_HEADER = 0x04034B50
 
 
 def atom_files(path: Path) -> Iterator[tuple[str, bytes]]:
+    """Cada ATOM del ZIP, de uno en uno: nunca el ZIP entero en memoria (los
+    anuales pesan varios GB). Si el ZIP está cortado, lo lee a mano."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            for info in z.infolist():
+                if info.filename.endswith(".atom"):
+                    yield info.filename, z.read(info)
+        return
+    except zipfile.BadZipFile:
+        print(f"  {path.name}: ZIP incompleto, se leen los ficheros enteros que haya", file=sys.stderr)
+        yield from partial_atom_files(path)
+
+
+def partial_atom_files(path: Path) -> Iterator[tuple[str, bytes]]:
     """Recorre las cabeceras locales del ZIP en orden, sin necesitar el índice
     final: así también vale para un ZIP que se descargó a medias."""
     data = path.read_bytes()

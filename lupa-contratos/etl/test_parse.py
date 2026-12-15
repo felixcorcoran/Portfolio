@@ -88,5 +88,29 @@ class ParseTest(unittest.TestCase):
         self.assertIsNone(nif(""))
 
 
+
+class ZipTest(unittest.TestCase):
+    def test_complete_and_truncated_zip(self):
+        import tempfile
+        import zipfile
+        from pathlib import Path
+
+        from build import atom_files
+
+        with tempfile.TemporaryDirectory() as t:
+            z = Path(t) / "m.zip"
+            with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as f:
+                f.writestr("a.atom", FEED)
+                f.writestr("b.atom", FEED * 3)
+            self.assertEqual([n for n, _ in atom_files(z)], ["a.atom", "b.atom"])
+            # Cortado a mitad del segundo fichero: el primero se sigue leyendo entero.
+            data = z.read_bytes()
+            cut = Path(t) / "cut.zip"
+            cut.write_bytes(data[: len(data) - 200])
+            got = list(atom_files(cut))
+            self.assertEqual([n for n, _ in got], ["a.atom"])
+            self.assertEqual(got[0][1], FEED)
+
+
 if __name__ == "__main__":
     unittest.main()
