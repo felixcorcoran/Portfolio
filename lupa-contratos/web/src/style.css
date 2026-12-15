@@ -589,3 +589,22 @@ td.flag {
 			'meta val';
 	}
 }
+
+.pending {
+	color: var(--ink-2);
+	font: 400 0.85rem var(--mono);
+	padding: 1rem 0;
+	animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+	50% {
+		opacity: 0.4;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pending {
+		animation: none;
+	}
+}

@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DESDE: '2024'
+  DESDE: '2025'
 
 jobs:
   build:

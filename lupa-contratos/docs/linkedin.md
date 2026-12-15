@@ -14,7 +14,7 @@ Así que he construido la Lupa de contratos: buscas una empresa por su nombre o 
 
 Cómo está hecha:
 🔹 Una GitHub Action baja cada noche los ZIP de Hacienda y un ETL en Python los convierte a Parquet: la última versión de cada expediente y las empresas agrupadas por NIF, no por nombre.
-🔹 No hay servidor ni base de datos. DuckDB compilado a WebAssembly consulta los Parquet desde el navegador y solo descarga los trozos que necesita cada consulta.
+🔹 No hay servidor ni base de datos. DuckDB compilado a WebAssembly consulta los Parquet en el propio navegador: cada búsqueda se resuelve en tu máquina.
 🔹 Nada corregido ni estimado: si un órgano publica un importe con un error, se ve. Y «una sola oferta» se presenta como una señal para mirar el expediente, no como una acusación.
 🔹 Coste: 0 €.
 
@@ -37,7 +37,7 @@ So I built Lupa de contratos: search a company by name or tax ID, a public body 
 
 How it works:
 🔹 A nightly GitHub Action downloads the Treasury’s ZIPs and a Python ETL turns them into Parquet: the latest version of each record, companies grouped by tax ID rather than by name.
-🔹 No server, no database. DuckDB compiled to WebAssembly queries the Parquet files in the browser, fetching only the chunks each query needs.
+🔹 No server, no database. DuckDB compiled to WebAssembly queries the Parquet files right in the browser: every search runs on your own machine.
 🔹 Nothing corrected or estimated, and a “single bid” is shown as a signal to check the record, not an accusation.
 🔹 Running cost: €0.
 

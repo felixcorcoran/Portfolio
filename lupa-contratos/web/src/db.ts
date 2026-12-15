@@ -4,14 +4,17 @@ import mvpWorker from '@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url
 import ehWasm from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url';
 import ehWorker from '@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url';
 
-const TABLES = ['contratos', 'adjudicaciones', 'empresas', 'organos'] as const;
+// contratos.parquet no se carga: ninguna vista lo usa y es el más pesado.
+// Se publica igual, para quien quiera descargarlo.
+const TABLES = ['adjudicaciones', 'empresas', 'organos'] as const;
 
 export type Row = Record<string, unknown>;
 
 let ready: Promise<duckdb.AsyncDuckDBConnection> | null = null;
 
-/** Arranca DuckDB en un worker y deja cada Parquet como vista. Los ficheros se
- *  leen por rangos HTTP: solo se descarga lo que cada consulta necesita. */
+/** Arranca DuckDB en un worker y deja cada Parquet como vista. Con esta
+ *  versión de DuckDB-WASM cada fichero se baja entero la primera vez que se
+ *  usa (medido en local), así que los Parquet de la web tienen que ser ligeros. */
 export function connect(): Promise<duckdb.AsyncDuckDBConnection> {
 	ready ??= (async () => {
 		const bundle = await duckdb.selectBundle({

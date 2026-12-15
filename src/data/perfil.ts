@@ -662,14 +662,14 @@ export const projects: Project[] = [
 				{ name: { es: 'Hacienda', en: 'Treasury' }, text: { es: 'ZIP con ATOM/CODICE, anuales y mensuales.', en: 'ATOM/CODICE ZIPs, yearly and monthly.' } },
 				{ name: 'GitHub Actions', text: { es: 'Cada noche baja lo nuevo y lo procesa.', en: 'Every night it fetches what’s new and processes it.' } },
 				{ name: 'Parquet', text: { es: 'Última versión de cada expediente, empresas por NIF.', en: 'Latest version of each record, companies by tax ID.' } },
-				{ name: 'DuckDB-WASM', text: { es: 'SQL en el navegador, leyendo solo lo que necesita.', en: 'SQL in the browser, reading only what it needs.' } },
+				{ name: 'DuckDB-WASM', text: { es: 'SQL en el navegador de quien busca.', en: 'SQL in the visitor’s browser.' } },
 			],
 			decisions: [
 				{
 					title: { es: 'Sin servidor ni base de datos', en: 'No server, no database' },
 					text: {
-						es: 'Los datos cambian una vez al día y son públicos. DuckDB compilado a WebAssembly lee los Parquet con peticiones de rango HTTP desde una página estática: cada consulta descarga solo los trozos que necesita. Coste cero y nada que se caiga.',
-						en: 'The data changes once a day and is public. DuckDB compiled to WebAssembly reads the Parquet files over HTTP range requests from a static page: each query downloads only the chunks it needs. Zero cost and nothing to go down.',
+						es: 'Los datos cambian una vez al día y son públicos. DuckDB compilado a WebAssembly carga los Parquet en el navegador y cada búsqueda se resuelve ahí, desde una página estática. Coste cero y nada que se caiga.',
+						en: 'The data changes once a day and is public. DuckDB compiled to WebAssembly loads the Parquet files in the browser and every search runs there, from a static page. Zero cost and nothing to go down.',
 					},
 				},
 				{

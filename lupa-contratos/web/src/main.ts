@@ -4,7 +4,7 @@ import '@fontsource-variable/archivo';
 import '@fontsource/jetbrains-mono/400.css';
 import './style.css';
 
-import { query, type Row } from './db';
+import { connect, query, type Row } from './db';
 import { code, ESTADO, PROCEDIMIENTO, TIPO } from './codes';
 
 const app = document.querySelector<HTMLElement>('#app')!;
@@ -147,17 +147,48 @@ const getResumen = (): Promise<Resumen> => (resumen ??= fetch("data/resumen.json
 const AWARD_COLS = `strftime(fecha, '%Y-%m-%d') AS fecha, objeto, tipo, procedimiento, lote, url,
 	adjudicatario, adjudicatario_nif, organo, ofertas, importe`;
 
+/** Lo que una vista deja por hacer después de pintarse (p. ej. rellenar listas). */
+let afterRender: (() => Promise<void>) | null = null;
+
+function fill(slot: string, html: string) {
+	const el = app.querySelector<HTMLElement>(`[data-slot="${slot}"]`);
+	if (el) {
+		el.innerHTML = html;
+		el.removeAttribute('aria-busy');
+	}
+}
+
+const placeholder = (slot: string) =>
+	`<div data-slot="${slot}" aria-busy="true"><p class="pending">Consultando los datos…</p></div>`;
+
 async function home(): Promise<string> {
 	const r = await getResumen();
-	const [top, solo, grandes] = await Promise.all([
-		query(`SELECT nif, nombre, adjudicaciones, importe, organos FROM empresas ORDER BY importe DESC NULLS LAST LIMIT 8`),
-		query(`SELECT organo, adjudicaciones, oferta_unica, importe FROM organos
-			WHERE adjudicaciones >= 10 AND oferta_unica IS NOT NULL
-			ORDER BY oferta_unica DESC, adjudicaciones DESC LIMIT 8`),
-		query(`SELECT ${AWARD_COLS} FROM adjudicaciones
-			WHERE fecha <= current_date AND fecha >= (SELECT max(fecha) FROM adjudicaciones WHERE fecha <= current_date) - INTERVAL 30 DAY
-			ORDER BY importe DESC NULLS LAST LIMIT 10`),
-	]);
+	afterRender = async () => {
+		const [top, solo, grandes] = await Promise.all([
+			query(`SELECT nif, nombre, adjudicaciones, importe, organos FROM empresas ORDER BY importe DESC NULLS LAST LIMIT 8`),
+			query(`SELECT organo, adjudicaciones, oferta_unica, importe FROM organos
+				WHERE adjudicaciones >= 10 AND oferta_unica IS NOT NULL
+				ORDER BY oferta_unica DESC, adjudicaciones DESC LIMIT 8`),
+			query(`SELECT ${AWARD_COLS} FROM adjudicaciones
+				WHERE fecha <= current_date AND fecha >= (SELECT max(fecha) FROM adjudicaciones WHERE fecha <= current_date) - INTERVAL 30 DAY
+				ORDER BY importe DESC NULLS LAST LIMIT 10`),
+		]);
+		fill('top', `<ol class="rank">${top
+			.map(
+				(e, i) => `<li><span class="pos">${i + 1}</span><a href="${empresaHref(e.nif)}">${esc(e.nombre)}</a>
+				<span class="meta">${plural(e.adjudicaciones, 'adjudicación', 'adjudicaciones')} · ${plural(e.organos, 'órgano', 'órganos')}</span>
+				<span class="val">${money(e.importe)}</span></li>`,
+			)
+			.join('')}</ol>`);
+		fill('solo', `<ol class="rank">${solo
+			.map(
+				(o, i) => `<li><span class="pos">${i + 1}</span><a href="${organoHref(o.organo)}">${esc(o.organo)}</a>
+				<span class="meta">${plural(o.adjudicaciones, 'adjudicación', 'adjudicaciones')} · ${money(o.importe)}</span>
+				<span class="val">${share(o.oferta_unica)}</span></li>`,
+			)
+			.join('')}</ol>`);
+		fill('grandes', awardsTable(grandes));
+	};
 	return `
 	${header()}
 	<main id="main">
@@ -178,30 +209,18 @@ async function home(): Promise<string> {
 		<div class="grid2">
 			<section>
 				<h2>Las que más importe suman</h2>
-				<ol class="rank">${top
-					.map(
-						(e, i) => `<li><span class="pos">${i + 1}</span><a href="${empresaHref(e.nif)}">${esc(e.nombre)}</a>
-						<span class="meta">${plural(e.adjudicaciones, 'adjudicación', 'adjudicaciones')} · ${plural(e.organos, 'órgano', 'órganos')}</span>
-						<span class="val">${money(e.importe)}</span></li>`,
-					)
-					.join('')}</ol>
+				${placeholder('top')}
 			</section>
 			<section>
 				<h2>Órganos donde más se adjudica con una sola oferta</h2>
 				<p class="note">Con 10 adjudicaciones o más. Una sola oferta no es una irregularidad: es una señal para mirar el expediente.</p>
-				<ol class="rank">${solo
-					.map(
-						(o, i) => `<li><span class="pos">${i + 1}</span><a href="${organoHref(o.organo)}">${esc(o.organo)}</a>
-						<span class="meta">${plural(o.adjudicaciones, 'adjudicación', 'adjudicaciones')} · ${money(o.importe)}</span>
-						<span class="val">${share(o.oferta_unica)}</span></li>`,
-					)
-					.join('')}</ol>
+				${placeholder('solo')}
 			</section>
 		</div>
 
 		<section>
 			<h2>Las adjudicaciones más grandes del último mes con datos</h2>
-			${awardsTable(grandes)}
+			${placeholder('grandes')}
 		</section>
 	</main>`;
 }
@@ -369,7 +388,7 @@ async function metodo(): Promise<string> {
 		<p>Es el porcentaje de adjudicaciones en las que el órgano declaró haber recibido una única oferta, sobre las que publican ese dato. Hay motivos legítimos (mercados con pocos proveedores, prórrogas, exclusividad técnica), así que es una señal para revisar el expediente, no una conclusión.</p>
 
 		<h2>Cómo funciona</h2>
-		<p>Una tarea programada en GitHub Actions descarga los ZIP, extrae cada expediente y lo guarda en ficheros Parquet. Esta página los consulta desde tu navegador con DuckDB compilado a WebAssembly, leyendo solo los trozos de cada fichero que necesita cada consulta. No hay servidor ni base de datos ni registro de lo que buscas, y no cuesta nada mantenerla.</p>
+		<p>Una tarea programada en GitHub Actions descarga los ZIP, extrae cada expediente y lo guarda en ficheros Parquet. Esta página los consulta desde tu navegador con DuckDB compilado a WebAssembly, que se descargan una vez al entrar; a partir de ahí, cada búsqueda se resuelve en tu propio navegador. No hay servidor ni base de datos ni registro de lo que buscas, y no cuesta nada mantenerla.</p>
 	</main>`;
 }
 
@@ -401,7 +420,16 @@ async function route() {
 	if (!app.querySelector('main')) app.innerHTML = `${header()}<main id="main">${loading('Cargando el motor de consultas…')}</main>`;
 	else app.querySelector('main')!.insertAdjacentHTML('afterbegin', loading());
 	try {
+		afterRender = null;
 		app.innerHTML = await view;
+		const after = afterRender as (() => Promise<void>) | null;
+		if (after) {
+			afterRender = null;
+			after().catch((err) => {
+				console.error(err);
+				app.querySelectorAll('[data-slot]').forEach((el) => (el.innerHTML = '<p class="empty">No se han podido leer los datos.</p>'));
+			});
+		}
 	} catch (err) {
 		console.error(err);
 		app.innerHTML = `${header()}<main id="main" class="narrow"><h1 class="page">No se han podido leer los datos</h1>
@@ -425,4 +453,6 @@ app.addEventListener('submit', (ev) => {
 });
 
 window.addEventListener('hashchange', route);
+// El motor arranca ya, mientras se pinta la portada con el resumen.
+connect().catch(() => {});
 route();

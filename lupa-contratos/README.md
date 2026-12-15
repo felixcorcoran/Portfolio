@@ -8,19 +8,19 @@ Los datos salen de los expedientes que publica la Plataforma de Contratación de
 
 ```
 Hacienda (ZIP ATOM/CODICE) ──▶ GitHub Actions ──▶ Parquet ──▶ GitHub Pages ──▶ DuckDB-WASM en el navegador
-        cada noche              download.py        build.py      estático          consultas SQL por rangos HTTP
+        cada noche              download.py        build.py      estático          consultas SQL en tu navegador
 ```
 
 1. **`etl/download.py`** lee la página oficial y baja los ZIP desde el año indicado: el anual de los años cerrados y los mensuales del año en curso. Los que ya están no se vuelven a bajar, salvo los dos últimos meses, que la Plataforma sigue ampliando.
 2. **`etl/parse.py`** recorre cada ATOM con `iterparse` (memoria constante) y saca un expediente por entrada y un resultado por lote. Solo extrae lo que dice el expediente: si un campo falta, queda vacío.
 3. **`etl/build.py`** deja la versión más reciente de cada expediente, agrupa las empresas por NIF normalizado y escribe cuatro Parquet (`contratos`, `adjudicaciones`, `empresas`, `organos`) más un `resumen.json`.
-4. **`web/`** es una página estática (Vite + TypeScript, sin framework). DuckDB-WASM lee los Parquet con peticiones de rango HTTP: cada consulta descarga solo los trozos que necesita. Lo que escribe la persona va siempre como parámetro de una consulta preparada, nunca pegado en el SQL.
+4. **`web/`** es una página estática (Vite + TypeScript, sin framework). DuckDB-WASM baja los Parquet que usa la web (`adjudicaciones`, `empresas`, `organos`) una vez por visita y a partir de ahí cada consulta es local e inmediata. `contratos.parquet` se publica para descargarlo, pero la web no lo carga. Lo que escribe la persona va siempre como parámetro de una consulta preparada, nunca pegado en el SQL.
 
 No hay servidor, ni base de datos, ni registro de búsquedas, ni coste.
 
 ## Decisiones
 
-- **Sin backend.** Los datos cambian una vez al día y son públicos: un servidor encendido solo añadiría coste y un sitio por donde romperse. DuckDB en el navegador hace agregaciones sobre cientos de miles de filas en segundos.
+- **Sin backend.** Los datos cambian una vez al día y son públicos: un servidor encendido solo añadiría coste y un sitio por donde romperse. DuckDB en el navegador agrega sobre todas las adjudicaciones sin pedir nada más al servidor.
 - **Agrupar por NIF, no por nombre.** La misma empresa aparece como «EULEN, S.A.», «EULEN SA» o «Eulen S.A.». El NIF se normaliza (mayúsculas, sin guiones, sin prefijo `ES`) y se muestra el nombre más frecuente, avisando si hay variantes.
 - **La última versión de cada expediente.** Un expediente se publica una vez por cada cambio de estado; se queda la entrada con la fecha de actualización más reciente.
 - **Nada corregido ni estimado.** Los importes son los que publica cada órgano. Si hay un error de origen, se ve. Las fechas imposibles (futuras o anteriores a 2000) no entran en los gráficos por mes, pero el registro sigue ahí.
@@ -43,6 +43,11 @@ npm run dev
 ## Publicación
 
 La Action [`datos.yml`](.github/workflows/datos.yml) hace todo lo anterior cada noche y publica en GitHub Pages. En el repositorio, *Settings → Pages → Source: GitHub Actions*. Para un dominio propio, se añade en *Settings → Pages → Custom domain* y un registro CNAME en el DNS.
+
+## Límites conocidos
+
+- **Lectura por rangos.** Con DuckDB-WASM 1.33 cada Parquet se baja entero la primera vez que se consulta, aunque el servidor admite `Range` (medido en local con un servidor que registra cada petición; se probaron `registerFileURL` con y sin `directIO`, `reliableHeadRequests` y `read_parquet` sobre la URL). Por eso la web carga solo las tres tablas ligeras. Si el histórico crece mucho, la salida es partir `adjudicaciones` por año o pasar a lectura por rangos cuando la versión lo haga bien.
+- **Tamaño.** Un mes de datos son unos 0,4 MB de `adjudicaciones.parquet`. `DESDE` en la Action controla cuántos años se publican.
 
 ## Alcance
 

@@ -22,9 +22,9 @@ Después, en el portfolio, borra la carpeta `lupa-contratos/` antes de fusionar 
 
 ## 2. Publicar en GitHub Pages (2 min)
 
-En el repositorio nuevo: **Settings → Pages → Source: GitHub Actions**. Luego **Actions → Datos y publicación → Run workflow**. La primera ejecución baja todo desde 2024 (variable `DESDE` en `.github/workflows/datos.yml`): tarda bastante más que las siguientes, que solo bajan lo nuevo.
+En el repositorio nuevo: **Settings → Pages → Source: GitHub Actions**. Luego **Actions → Datos y publicación → Run workflow**. La primera ejecución baja todo desde 2025 (variable `DESDE` en `.github/workflows/datos.yml`): tarda bastante más que las siguientes, que solo bajan lo nuevo.
 
-Comprueba en el registro de la Action el tamaño de `web/public/data`: GitHub Pages admite sitios de hasta 1 GB. Si se pasa, sube `DESDE` a 2025.
+Comprueba en el registro de la Action el tamaño de `web/public/data`: GitHub Pages admite sitios de hasta 1 GB. La web baja `adjudicaciones`, `empresas` y `organos` enteros al entrar (ver «Límites conocidos» en el README): mira cuánto pesan en el registro y, si pasan de unos 20 MB entre los tres, sube `DESDE` al año en curso.
 
 ## 3. Dominio lupa.felixcorcoran.es (5 min)
 
