@@ -47,7 +47,7 @@ La Action [`datos.yml`](.github/workflows/datos.yml) hace todo lo anterior cada 
 ## Límites conocidos
 
 - **Lectura por rangos.** Con DuckDB-WASM 1.33 cada Parquet se baja entero la primera vez que se consulta, aunque el servidor admite `Range` (medido en local con un servidor que registra cada petición; se probaron `registerFileURL` con y sin `directIO`, `reliableHeadRequests` y `read_parquet` sobre la URL). Por eso la web carga solo las tres tablas ligeras. Si el histórico crece mucho, la salida es partir `adjudicaciones` por año o pasar a lectura por rangos cuando la versión lo haga bien.
-- **Tamaño.** Un mes de datos son unos 0,4 MB de `adjudicaciones.parquet`. `DESDE` en la Action controla cuántos años se publican.
+- **Tamaño.** Medido con parte de noviembre de 2026: 20.864 adjudicaciones ocupan 1,3 MB en `adjudicaciones.parquet` (solo las columnas que usa la web y el enlace oficial guardado como su `idEvl`). `DESDE` en la Action controla cuántos años se publican; la Action imprime el tamaño de cada fichero.
 
 ## Alcance
 

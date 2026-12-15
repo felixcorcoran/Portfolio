@@ -31,8 +31,11 @@ function esc(v: unknown): string {
 	return String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
-/** Solo enlaces https a la ficha oficial: nada de esquemas raros desde los datos. */
-const safeUrl = (u: unknown) => typeof u === 'string' && u.startsWith('https://');
+/** Ficha oficial del expediente en la Plataforma, rehecha desde su identificador. */
+const fichaUrl = (evl: unknown) =>
+	typeof evl === 'string' && /^[A-Za-z0-9%._~-]+$/.test(evl)
+		? `https://contrataciondelestado.es/wps/poc?uri=deeplink:detalle_licitacion&idEvl=${evl}`
+		: null;
 
 const empresaHref = (nif: unknown) => `#/empresa/${encodeURIComponent(String(nif))}`;
 const organoHref = (name: unknown) => `#/organo/${encodeURIComponent(String(name))}`;
@@ -95,7 +98,7 @@ function awardsTable(rows: Row[], { showOrgano = true, showEmpresa = true } = {}
 				(r) => `<tr>
 			<td class="mono">${date(r.fecha)}</td>
 			<td class="objeto">
-				${safeUrl(r.url) ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.objeto)}</a>` : esc(r.objeto)}
+				${fichaUrl(r.evl) ? `<a href="${esc(fichaUrl(r.evl))}" target="_blank" rel="noopener" title="Ver el expediente en la Plataforma de Contratación">${esc(r.objeto)}</a>` : esc(r.objeto)}
 				<small>${esc(code(TIPO, r.tipo))} · ${esc(code(PROCEDIMIENTO, r.procedimiento))}${r.lote ? ` · Lote ${esc(r.lote)}` : ''}</small>
 			</td>
 			${showEmpresa ? `<td><a href="${empresaHref(r.adjudicatario_nif)}">${esc(r.adjudicatario)}</a></td>` : ''}
@@ -144,7 +147,7 @@ type Resumen = {
 let resumen: Promise<Resumen> | null = null;
 const getResumen = (): Promise<Resumen> => (resumen ??= fetch("data/resumen.json").then((r) => r.json() as Promise<Resumen>));
 
-const AWARD_COLS = `strftime(fecha, '%Y-%m-%d') AS fecha, objeto, tipo, procedimiento, lote, url,
+const AWARD_COLS = `strftime(fecha, '%Y-%m-%d') AS fecha, objeto, tipo, procedimiento, lote, evl,
 	adjudicatario, adjudicatario_nif, organo, ofertas, importe`;
 
 /** Lo que una vista deja por hacer después de pintarse (p. ej. rellenar listas). */

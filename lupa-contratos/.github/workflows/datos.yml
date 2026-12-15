@@ -48,6 +48,9 @@ jobs:
       - name: Generar Parquet
         run: python etl/build.py datos/zip/*.zip --out web/public/data
 
+      - name: Tamaño de los datos
+        run: ls -la web/public/data && cat web/public/data/resumen.json
+
       - name: Pruebas del parser
         run: python -m unittest discover -s etl -p 'test_*.py'
 

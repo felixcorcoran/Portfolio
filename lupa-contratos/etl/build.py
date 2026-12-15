@@ -105,45 +105,44 @@ SELECT * EXCLUDE (rn) FROM (
 ) WHERE rn = 1;
 
 -- Los resultados de esa misma versión, solo los que tienen adjudicatario.
+-- Es la tabla que la web descarga entera: solo lleva las columnas que usa, y
+-- del enlace oficial solo el identificador (idEvl); la web rehace la URL.
 CREATE TABLE adjudicaciones AS
 SELECT
-    r.entry_id, c.expediente, c.objeto, c.organo, c.organo_nif, c.tipo, c.cpv, c.nuts,
-    c.procedimiento, c.presupuesto, c.url, r.lote, r.resultado,
-    TRY_CAST(r.fecha AS DATE) AS fecha, r.ofertas, r.pyme = 'true' AS pyme,
-    r.adjudicatario, r.adjudicatario_nif, r.importe
+    TRY_CAST(r.fecha AS DATE) AS fecha, c.objeto, c.tipo, c.procedimiento, r.lote,
+    regexp_extract(c.url, 'idEvl=([^&]+)', 1) AS evl,
+    r.adjudicatario, r.adjudicatario_nif, c.organo, r.ofertas, r.importe
 FROM r_raw r
 JOIN contratos c ON c.entry_id = r.entry_id AND c.actualizado = r.actualizado
 WHERE r.adjudicatario_nif IS NOT NULL;
 
--- Empresas por NIF: el nombre que más se repite y sus variantes.
+-- Empresas por NIF: el nombre que más se repite y cuántas variantes tiene.
 CREATE TABLE empresas AS
 WITH nombres AS (
     SELECT adjudicatario_nif AS nif, adjudicatario AS nombre, count(*) AS n
     FROM adjudicaciones GROUP BY ALL
+), principal AS (
+    SELECT nif, arg_max(nombre, n) AS nombre, count(*) AS variantes FROM nombres GROUP BY nif
 )
 SELECT
-    a.adjudicatario_nif AS nif,
-    (SELECT nombre FROM nombres n WHERE n.nif = a.adjudicatario_nif ORDER BY n DESC, nombre LIMIT 1) AS nombre,
-    (SELECT count(*) FROM nombres n WHERE n.nif = a.adjudicatario_nif) AS variantes,
-    count(*) AS adjudicaciones,
-    sum(importe) AS importe,
-    count(DISTINCT organo) AS organos,
-    avg(ofertas) AS ofertas_media,
-    min(fecha) AS primera, max(fecha) AS ultima
-FROM adjudicaciones a GROUP BY a.adjudicatario_nif;
+    a.adjudicatario_nif AS nif, any_value(p.nombre) AS nombre, any_value(p.variantes) AS variantes,
+    count(*) AS adjudicaciones, sum(a.importe) AS importe, count(DISTINCT a.organo) AS organos,
+    avg(a.ofertas) AS ofertas_media, min(a.fecha) AS primera, max(a.fecha) AS ultima
+FROM adjudicaciones a JOIN principal p ON p.nif = a.adjudicatario_nif
+GROUP BY a.adjudicatario_nif;
 
 CREATE TABLE organos AS
-SELECT
-    c.organo,
-    any_value(c.organo_nif) AS nif,
-    any_value(c.jerarquia) AS jerarquia,
-    count(*) AS expedientes,
-    (SELECT count(*) FROM adjudicaciones a WHERE a.organo = c.organo) AS adjudicaciones,
-    (SELECT sum(importe) FROM adjudicaciones a WHERE a.organo = c.organo) AS importe,
-    (SELECT avg(ofertas) FROM adjudicaciones a WHERE a.organo = c.organo) AS ofertas_media,
-    (SELECT avg(CASE WHEN ofertas = 1 THEN 1.0 ELSE 0 END) FROM adjudicaciones a
-        WHERE a.organo = c.organo AND ofertas IS NOT NULL) AS oferta_unica
-FROM contratos c WHERE c.organo IS NOT NULL GROUP BY c.organo;
+WITH exp AS (
+    SELECT organo, any_value(organo_nif) AS nif, any_value(jerarquia) AS jerarquia, count(*) AS expedientes
+    FROM contratos WHERE organo IS NOT NULL GROUP BY organo
+), adj AS (
+    SELECT organo, count(*) AS adjudicaciones, sum(importe) AS importe, avg(ofertas) AS ofertas_media,
+        avg(CASE WHEN ofertas = 1 THEN 1.0 WHEN ofertas IS NOT NULL THEN 0 END) AS oferta_unica
+    FROM adjudicaciones GROUP BY organo
+)
+SELECT e.organo, e.nif, e.jerarquia, e.expedientes,
+    coalesce(a.adjudicaciones, 0) AS adjudicaciones, a.importe, a.ofertas_media, a.oferta_unica
+FROM exp e LEFT JOIN adj a USING (organo)
 """
 
 
