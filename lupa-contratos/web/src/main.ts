@@ -96,15 +96,15 @@ function awardsTable(rows: Row[], { showOrgano = true, showEmpresa = true } = {}
 		<tbody>${rows
 			.map(
 				(r) => `<tr>
-			<td class="mono">${date(r.fecha)}</td>
+			<td class="mono fecha" data-label="Fecha">${date(r.fecha)}</td>
 			<td class="objeto">
 				${fichaUrl(r.evl) ? `<a href="${esc(fichaUrl(r.evl))}" target="_blank" rel="noopener" title="Ver el expediente en la Plataforma de Contratación">${esc(r.objeto)}</a>` : esc(r.objeto)}
 				<small>${esc(code(TIPO, r.tipo))} · ${esc(code(PROCEDIMIENTO, r.procedimiento))}${r.lote ? ` · Lote ${esc(r.lote)}` : ''}</small>
 			</td>
-			${showEmpresa ? `<td><a href="${empresaHref(r.adjudicatario_nif)}">${esc(r.adjudicatario)}</a></td>` : ''}
-			${showOrgano ? `<td><a href="${organoHref(r.organo)}">${esc(r.organo)}</a></td>` : ''}
-			<td class="n ${r.ofertas === 1 ? 'flag' : ''}">${num(r.ofertas)}</td>
-			<td class="n mono">${money(r.importe)}</td>
+			${showEmpresa ? `<td data-label="Adjudicataria"><a href="${empresaHref(r.adjudicatario_nif)}">${esc(r.adjudicatario)}</a></td>` : ''}
+			${showOrgano ? `<td data-label="Órgano"><a href="${organoHref(r.organo)}">${esc(r.organo)}</a></td>` : ''}
+			<td class="n ${r.ofertas === 1 ? 'flag' : ''}" data-label="Ofertas">${num(r.ofertas)}</td>
+			<td class="n mono" data-label="Importe sin IVA">${money(r.importe)}</td>
 		</tr>`,
 			)
 			.join('')}</tbody>

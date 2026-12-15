@@ -621,3 +621,57 @@ td.flag {
 	padding-left: 1.1rem;
 	columns: 2 18rem;
 }
+
+/* En el móvil, cada adjudicación es una ficha en vez de una fila que obliga a desplazar */
+@media (max-width: 640px) {
+	table,
+	tbody,
+	tr,
+	td {
+		display: block;
+	}
+	thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+	}
+	tr {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.35rem 1rem;
+		padding: 1rem 0;
+		border-bottom: 1px solid var(--rule);
+	}
+	td {
+		padding: 0;
+		border: 0;
+		min-width: 0 !important;
+		max-width: none !important;
+		text-align: left;
+	}
+	td.objeto,
+	td.fecha {
+		grid-column: 1 / -1;
+	}
+	td.objeto {
+		order: -1;
+		font-weight: 500;
+	}
+	td[data-label]:not(.fecha)::before {
+		content: attr(data-label);
+		display: block;
+		font: 500 0.68rem var(--mono);
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--ink-2);
+	}
+	td.fecha {
+		order: -2;
+		color: var(--ink-2);
+	}
+	td.n {
+		text-align: left;
+	}
+}
