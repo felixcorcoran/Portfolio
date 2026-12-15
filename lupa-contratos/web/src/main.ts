@@ -112,8 +112,22 @@ function awardsTable(rows: Row[], { showOrgano = true, showEmpresa = true } = {}
 }
 
 /** Barras por mes, en SVG, con el importe en el título de cada barra. */
-function monthlyChart(rows: Row[]): string {
-	if (rows.length < 2) return '';
+function monthlyChart(found: Row[]): string {
+	if (found.length < 2) return '';
+	// Todos los meses entre el primero y el último, también los vacíos: si no, el eje engaña.
+	const byMonth = new Map(found.map((r) => [String(r.mes), r]));
+	const rows: Row[] = [];
+	let [y, m] = String(found[0].mes).split('-').map(Number);
+	const last = String(found.at(-1)!.mes);
+	for (let guard = 0; guard < 600; guard++) {
+		const key = `${y}-${String(m).padStart(2, '0')}`;
+		rows.push(byMonth.get(key) ?? { mes: key, n: 0, importe: 0 });
+		if (key === last) break;
+		if (++m > 12) {
+			m = 1;
+			y++;
+		}
+	}
 	const max = Math.max(...rows.map((r) => Number(r.importe) || 0)) || 1;
 	const w = 100 / rows.length;
 	const bars = rows
@@ -203,7 +217,7 @@ async function home(): Promise<string> {
 		</section>
 		<dl class="stats">
 			${stat('Adjudicaciones', num(r.adjudicaciones), `de ${num(r.contratos)} expedientes`)}
-			${stat('Importe adjudicado', money(r.importe), 'sin IVA, tal como lo publica cada órgano')}
+			${stat('Importe adjudicado', money(r.importe), 'sin IVA, tal como lo publica cada órgano; cada importe cuenta una vez')}
 			${stat('Con una sola oferta', share(r.oferta_unica), 'de las adjudicaciones que dicen cuántas ofertas hubo')}
 			${stat('Empresas', num(r.empresas), `y ${num(r.organos)} órganos de contratación`)}
 		</dl>
@@ -289,7 +303,7 @@ async function empresa(nif: string): Promise<string> {
 	<main id="main">
 		<p class="kicker">Empresa adjudicataria · <span class="mono">${esc(e.nif)}</span></p>
 		<h1 class="page">${esc(e.nombre)}</h1>
-		${nombres.length > 1 ? `<p class="note">Aparece con ${nombres.length} nombres distintos para el mismo NIF: ${nombres.map((n) => `«${esc(n.nombre)}»`).join(', ')}. Se agrupan por NIF, no por nombre.</p>` : ''}
+		${nombres.length > 1 ? `<details class="note variants"><summary>Aparece con ${nombres.length} nombres distintos para el mismo NIF. Se agrupan por NIF, no por nombre.</summary><ul>${nombres.map((n) => `<li>«${esc(n.nombre)}» <span class="meta">${plural(n.n, 'vez', 'veces')}</span></li>`).join('')}</ul></details>` : ''}
 		<dl class="stats">
 			${stat('Importe adjudicado', money(e.importe), 'sin IVA')}
 			${stat('Adjudicaciones', num(e.adjudicaciones), `${date(e.d1)} – ${date(e.d2)}`)}
@@ -318,10 +332,9 @@ async function organo(name: string): Promise<string> {
 	if (!o) return `${header()}<main id="main" class="narrow"><h1 class="page">No está en los datos</h1>${empty('Ese órgano no aparece en los datos cargados.')}${searchBox()}</main>`;
 	const [proveedores, porProc, lista] = await Promise.all([
 		query(
-			`SELECT adjudicatario_nif AS nif, any_value(adjudicatario) AS nombre, count(*) AS n, sum(importe) AS importe,
-				sum(importe) / (SELECT sum(importe) FROM adjudicaciones WHERE organo = ?) AS peso
+			`SELECT adjudicatario_nif AS nif, any_value(adjudicatario) AS nombre, count(*) AS n, sum(importe) AS importe
 			FROM adjudicaciones WHERE organo = ? GROUP BY 1 ORDER BY importe DESC NULLS LAST LIMIT 12`,
-			name, name,
+			name,
 		),
 		query(
 			`SELECT procedimiento, count(*) AS n, sum(importe) AS importe FROM adjudicaciones WHERE organo = ? GROUP BY 1 ORDER BY 2 DESC`,
@@ -329,6 +342,10 @@ async function organo(name: string): Promise<string> {
 		),
 		query(`SELECT ${AWARD_COLS} FROM adjudicaciones WHERE organo = ? ORDER BY fecha DESC NULLS LAST LIMIT 100`, name),
 	]);
+	// El peso de cada proveedor, sobre el importe del órgano contado una vez por
+	// expediente y lote (en acuerdos marco cada empresa lleva el total).
+	const total = Number(o.importe) || 0;
+	for (const prov of proveedores) prov.peso = total ? Math.min(1, (Number(prov.importe) || 0) / total) : null;
 	const top = proveedores[0];
 	return `
 	${header()}
@@ -384,6 +401,7 @@ async function metodo(): Promise<string> {
 			<li>Una adjudicación es cada resultado con empresa ganadora identificada por NIF. Un expediente con lotes puede tener varias.</li>
 			<li>Las empresas se agrupan por NIF, normalizado (mayúsculas, sin espacios ni guiones). Si una empresa aparece con nombres distintos, se muestra el más frecuente y se avisa.</li>
 			<li>El importe es el adjudicado sin IVA, tal como lo publica cada órgano. Si un órgano publica una cifra con un error, aquí se ve ese error: no se corrige ni se estima nada.</li>
+			<li>En un acuerdo marco con varias empresas, el órgano suele publicar el mismo importe total para cada una. En la ficha de cada empresa se ve ese importe tal cual; en los totales y en la ficha del órgano, cada importe se cuenta una sola vez por expediente y lote, para no sumarlo varias veces.</li>
 			<li>Las adjudicaciones con fecha futura o anterior al año 2000, que son errores de origen, no cuentan para los gráficos por mes.</li>
 		</ul>
 

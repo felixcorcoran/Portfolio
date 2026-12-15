@@ -136,13 +136,19 @@ WITH exp AS (
     SELECT organo, any_value(organo_nif) AS nif, any_value(jerarquia) AS jerarquia, count(*) AS expedientes
     FROM contratos WHERE organo IS NOT NULL GROUP BY organo
 ), adj AS (
-    SELECT organo, count(*) AS adjudicaciones, sum(importe) AS importe, avg(ofertas) AS ofertas_media,
+    SELECT organo, count(*) AS adjudicaciones, avg(ofertas) AS ofertas_media,
         avg(CASE WHEN ofertas = 1 THEN 1.0 WHEN ofertas IS NOT NULL THEN 0 END) AS oferta_unica
     FROM adjudicaciones GROUP BY organo
+), imp AS (
+    -- En un acuerdo marco con varias empresas, el órgano suele publicar el
+    -- mismo importe total para cada una: se cuenta una vez por expediente y lote.
+    SELECT organo, sum(importe) AS importe FROM (
+        SELECT DISTINCT organo, evl, lote, importe FROM adjudicaciones
+    ) GROUP BY organo
 )
 SELECT e.organo, e.nif, e.jerarquia, e.expedientes,
-    coalesce(a.adjudicaciones, 0) AS adjudicaciones, a.importe, a.ofertas_media, a.oferta_unica
-FROM exp e LEFT JOIN adj a USING (organo)
+    coalesce(a.adjudicaciones, 0) AS adjudicaciones, i.importe, a.ofertas_media, a.oferta_unica
+FROM exp e LEFT JOIN adj a USING (organo) LEFT JOIN imp i USING (organo)
 """
 
 
@@ -176,7 +182,7 @@ def main() -> None:
             """SELECT
                 (SELECT count(*) FROM contratos),
                 (SELECT count(*) FROM adjudicaciones),
-                (SELECT sum(importe) FROM adjudicaciones),
+                (SELECT sum(importe) FROM (SELECT DISTINCT evl, lote, importe FROM adjudicaciones)),
                 (SELECT count(*) FROM empresas),
                 (SELECT count(*) FROM organos),
                 (SELECT min(fecha) FROM adjudicaciones WHERE fecha >= DATE '2000-01-01'),

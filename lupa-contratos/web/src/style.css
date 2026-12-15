@@ -608,3 +608,16 @@ td.flag {
 		animation: none;
 	}
 }
+
+.variants summary {
+	cursor: pointer;
+	text-decoration: underline;
+	text-decoration-color: var(--rule);
+	text-underline-offset: 0.2em;
+}
+
+.variants ul {
+	margin: 0.5rem 0 0;
+	padding-left: 1.1rem;
+	columns: 2 18rem;
+}
