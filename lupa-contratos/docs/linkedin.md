@@ -1,6 +1,6 @@
 # Lupa de contratos · textos para LinkedIn
 
-Antes de publicar, cambia las cifras marcadas con ⟨…⟩ por las de `resumen.json` de la versión publicada (la Action lo genera cada noche). Las de abajo salen de un solo mes de datos y no valen para el total.
+Antes de publicar, cambia las cifras marcadas con ⟨…⟩ por las de `resumen.json` de la versión publicada (la Action lo genera cada noche). Las de abajo salen solo de noviembre de 2026 (39.375 expedientes, 31.655 adjudicaciones) y no valen para el total.
 
 ---
 
@@ -18,7 +18,7 @@ Cómo está hecha:
 🔹 Nada corregido ni estimado: si un órgano publica un importe con un error, se ve. Y «una sola oferta» se presenta como una señal para mirar el expediente, no como una acusación.
 🔹 Coste: 0 €.
 
-En los datos cargados, el ⟨39 %⟩ de las adjudicaciones que dicen cuántas ofertas hubo se resolvieron con una sola.
+En los datos cargados, el ⟨40 %⟩ de las adjudicaciones que dicen cuántas ofertas hubo se resolvieron con una sola.
 
 👉 ⟨lupa.felixcorcoran.es⟩
 Código: github.com/felixcorcoran/lupa-contratos

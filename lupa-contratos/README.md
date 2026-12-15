@@ -47,7 +47,7 @@ La Action [`datos.yml`](.github/workflows/datos.yml) hace todo lo anterior cada 
 ## Límites conocidos
 
 - **Lectura por rangos.** Con DuckDB-WASM 1.33 cada Parquet se baja entero la primera vez que se consulta, aunque el servidor admite `Range` (medido en local con un servidor que registra cada petición; se probaron `registerFileURL` con y sin `directIO`, `reliableHeadRequests` y `read_parquet` sobre la URL). Por eso las adjudicaciones van partidas en cubos por empresa y por órgano, y nada se carga hasta que hace falta. Lo único que crece con el histórico es la búsqueda por objeto, que baja la tabla entera.
-- **Tamaño.** Medido con parte de noviembre de 2026: 20.864 adjudicaciones ocupan 1,3 MB en `adjudicaciones.parquet` (solo las columnas que usa la web y el enlace oficial guardado como su `idEvl`). `DESDE` en la Action controla cuántos años se publican; la Action imprime el tamaño de cada fichero.
+- **Tamaño y tiempo.** Medido con el ZIP de noviembre de 2026 (192 MB, 122 ficheros ATOM, 60.554 entradas): el ETL tarda 39 s y salen 39.375 expedientes y 31.655 adjudicaciones. `adjudicaciones.parquet` ocupa 1,9 MB (solo las columnas que usa la web y el enlace oficial guardado como su `idEvl`) y cada cubo de empresa, unos 90 KB. `DESDE` en la Action controla cuántos años se publican; la Action imprime el tamaño de cada fichero.
 
 ## Alcance
 
