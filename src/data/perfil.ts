@@ -710,7 +710,13 @@ export const projects: Project[] = [
 			],
 			facts: [
 				{ value: '0 €', label: { es: 'de servidor: GitHub Actions y el navegador', en: 'on servers: GitHub Actions and the browser' } },
-				{ value: '4', label: { es: 'tablas Parquet que consulta la web', en: 'Parquet tables the site queries' } },
+				{ value: '11', label: { es: 'nombres distintos para un solo NIF, en parte de un mes de datos', en: 'different names for a single tax ID, in part of one month of data' } },
+			],
+			learned: [
+				{
+					es: 'Sumar sin mirar cómo se publica engaña: en un acuerdo marco con varias empresas, cada una lleva el importe total. Con parte de un mes de datos, contar cada importe una vez por expediente y lote bajó el total de 20.070 a 12.524 millones.',
+					en: 'Summing without checking how data is published misleads: in a framework agreement with several companies, each one carries the full amount. On part of a month of data, counting each amount once per record and lot cut the total from 20,070 to 12,524 million.',
+				},
 			],
 		},
 		web: {
