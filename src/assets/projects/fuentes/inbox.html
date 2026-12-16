@@ -2,6 +2,8 @@
   Imagen de Inbox Agent en Mis trabajos (src/assets/projects/inbox.jpg e inbox-en.jpg).
   Se renderiza a 1200x750 con deviceScaleFactor 2 (2400x1500): ?lang=es o ?lang=en.
   Colores y tipografía de inbox-agent (paleta stone de Tailwind, verde de «aprobado»).
+  Cuenta el funcionamiento de la decisión 0019 de inbox-agent: el asistente responde y
+  reserva solo; lo que no puede comprobar espera a una persona.
 -->
 <!doctype html>
 <html lang="es">
@@ -82,7 +84,7 @@
   .btn { height: 44px; padding: 0 18px; border-radius: 10px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; border: 1px solid var(--line); color: var(--fg); background: #fff; white-space: nowrap; }
   .btn.dark { background: var(--fg); border-color: var(--fg); color: #fafaf9; box-shadow: 0 0 0 5px rgb(28 25 23 / .08); }
 
-  .cursor { position: absolute; left: 196px; top: 556px; width: 30px; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .25)); }
+  .cursor { position: absolute; left: 92px; top: 556px; width: 30px; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .25)); }
 
   .toast {
     position: absolute; right: -14px; top: 580px; display: flex; align-items: center; gap: 12px;
@@ -130,40 +132,40 @@
 <script>
   const T = {
     es: {
-      h1: 'La respuesta,<br>ya <em>preparada.</em>',
-      s1: 'La IA la escribe con tus datos.',
-      s2: 'Tú decides si sale.',
+      h1: 'La respuesta,<br><em>al momento.</em>',
+      s1: 'La IA contesta con tus datos.',
+      s2: 'Lo que no puede comprobar, te espera.',
       foot: 'Recepción con IA para pequeños negocios',
-      msg: 'Hola, ¿cuánto cuesta un corte y tenéis hueco mañana por la tarde?',
-      time: 'Lucía · 20:00',
-      cardTitle: 'Respuesta preparada',
-      ready: 'Lista para aprobar',
-      reply: '¡Hola Lucía! El corte cuesta <mark>18 €</mark>. Mañana a las <mark>17:00</mark> tienes hueco con Javi. ¡Te esperamos!',
-      bookLabel: 'Al aprobar, se reservará',
+      msg: 'Hola, ¿cuánto cuesta un corte? Me va bien mañana a las 17:00.',
+      time: 'Lucía · 23:10',
+      cardTitle: 'Respuesta enviada',
+      ready: 'Comprobada',
+      reply: '¡Hola Lucía! El corte cuesta <mark>18 €</mark>. Te he reservado mañana a las <mark>17:00</mark> con Javi. ¡Te esperamos!',
+      bookLabel: 'Reservada cuando eligió hora',
       booking: 'Corte con Javi · martes, 17:00',
-      quote: 'Sacado de tus servicios y de los huecos libres',
-      approve: 'Aprobar, enviar y reservar',
-      other: 'Otra respuesta',
+      quote: 'Precio y hora sacados de tus servicios y huecos libres',
+      approve: '¿Por qué?',
+      other: 'Revisar antes de enviar',
       sent: 'Enviada y reservada',
-      sentSub: 'Cita en la agenda',
+      sentSub: 'A las 23:10, sin esperar a nadie',
     },
     en: {
-      h1: 'The reply,<br>already <em>written.</em>',
-      s1: 'AI drafts it with your business’s facts.',
-      s2: 'You decide if it goes out.',
+      h1: 'The reply,<br><em>right away.</em>',
+      s1: 'AI answers with your business’s facts.',
+      s2: 'What it can’t check waits for you.',
       foot: 'An AI front desk for small businesses',
-      msg: 'Hi, how much is a haircut and do you have anything tomorrow afternoon?',
-      time: 'Lucía · 8:00 pm',
-      cardTitle: 'Drafted reply',
-      ready: 'Ready to approve',
-      reply: 'Hi Lucía! A haircut is <mark>€18</mark>. Tomorrow at <mark>5:00 pm</mark> Javi has a free slot. See you then!',
-      bookLabel: 'On approval, it will book',
+      msg: 'Hi, how much is a haircut? Tomorrow at 5:00 pm works for me.',
+      time: 'Lucía · 11:10 pm',
+      cardTitle: 'Reply sent',
+      ready: 'Checked',
+      reply: 'Hi Lucía! A haircut is <mark>€18</mark>. I’ve booked you in with Javi tomorrow at <mark>5:00 pm</mark>. See you then!',
+      bookLabel: 'Booked once she chose a time',
       booking: 'Haircut with Javi · Tue, 5:00 pm',
-      quote: 'Taken from your services and free slots',
-      approve: 'Approve, send & book',
-      other: 'Another reply',
+      quote: 'Price and time taken from your services and free slots',
+      approve: 'Why?',
+      other: 'Review before sending',
       sent: 'Sent and booked',
-      sentSub: 'Added to the calendar',
+      sentSub: 'At 11:10 pm, without waiting for anyone',
     },
   };
   const lang = new URLSearchParams(location.search).get('lang') || 'es';
