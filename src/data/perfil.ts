@@ -358,8 +358,8 @@ export const projects: Project[] = [
 		cvUrl: { es: 'https://inbox.felixcorcoran.es/demo', en: 'https://inbox.felixcorcoran.es/en/demo' },
 		repo: 'https://github.com/felixcorcoran/inbox-agent',
 		summary: {
-			es: 'Recepción con IA para pequeños negocios: un agente prepara la respuesta y la cita, y una persona la aprueba.',
-			en: 'AI front desk for small businesses: an agent drafts the reply and the booking, and a person approves it.',
+			es: 'Recepción con IA para pequeños negocios: responde al momento y reserva; lo dudoso espera a una persona.',
+			en: 'AI front desk for small businesses: it replies right away and books; anything it can’t check waits for a person.',
 		},
 		highlights: [
 			{
@@ -368,35 +368,43 @@ export const projects: Project[] = [
 			},
 		],
 		stack: ['Next.js', 'FastAPI', 'PostgreSQL', 'Gemini API'],
-		// Sacado de inbox-agent/README.md, docs/diseno.md y docs/decisiones/0001 a 0018
+		// Sacado de inbox-agent/README.md, docs/diseno.md y docs/decisiones/0001 a 0019
+		// (la 0019 sustituye en parte a la 0006: el asistente responde solo)
 		case: {
 			problem: {
 				es: 'Un negocio pequeño (una peluquería, un estudio de uñas, una empresa de reformas) responde todo el día a las mismas preguntas: precios, horario, «¿tenéis algo el jueves por la tarde?». Contesta tarde porque está trabajando, y el cliente se va a otro sitio. Pero un chatbot que responde solo tampoco le sirve: un precio equivocado o dos citas a la misma hora cuestan más que una respuesta lenta.',
 				en: 'A small business (a hair salon, a nail studio, a renovation company) answers the same questions all day: prices, opening hours, “anything free on Thursday afternoon?”. It replies late because it’s busy working, and the customer goes elsewhere. But a chatbot that answers on its own doesn’t work either: a wrong price or two bookings at the same time cost more than a slow reply.',
 			},
 			built: {
-				es: 'Una recepción con IA. El cliente escribe desde un chat en la web del negocio; un agente prepara la respuesta con los datos del propio negocio (servicios, precios, horario, huecos libres y notas) y, si piden cita, la propone. En la bandeja, el dueño ve el borrador con la nota de la que saca cada dato y los pasos que siguió, y lo aprueba, lo edita o lo rechaza. Nada llega al cliente ni se reserva nada hasta que una persona lo aprueba. Varios negocios en la misma aplicación, con equipo e invitaciones, y una demo pública que crea una peluquería de prueba para cada visitante. La interfaz está en español e inglés, y el asistente contesta en el idioma del cliente aunque los datos del negocio estén en otro. Tiene también un plan Pro con Stripe en modo de prueba, que solo se activa cuando llega el aviso firmado de Stripe.',
-				en: 'An AI front desk. The customer writes from a chat widget on the business’s website; an agent drafts the reply using the business’s own facts (services, prices, opening hours, free slots and notes) and, if they ask for an appointment, proposes one. In the inbox, the owner sees the draft with the note behind each fact and the steps it took, and approves, edits or rejects it. Nothing reaches the customer and nothing is booked until a person approves it. Several businesses in one app, with teams and invitations, and a public demo that creates a sandbox salon for each visitor. The interface is in Spanish and English, and the assistant replies in the customer’s language even when the business’s data is in another. There is also a Pro plan with Stripe in test mode, which only turns on when Stripe’s signed notice arrives.',
+				es: 'Una recepción con IA. El cliente escribe desde un chat en la web del negocio y el asistente le responde al momento con los datos del propio negocio (servicios, precios, horario, huecos libres y notas). Si quiere cita, le ofrece dos o tres horas libres y la reserva cuando el cliente elige una. Lo que no puede comprobar no se envía: una respuesta con un precio o una hora que no sale de esos datos, o una segunda cita en la misma conversación, espera en la bandeja a alguien del equipo. Si el negocio lo prefiere, puede revisar cada respuesta antes de enviarla, con la nota de la que sale cada dato y los pasos que siguió el asistente. Varios negocios en la misma aplicación, con equipo e invitaciones, y una demo pública que crea una peluquería de prueba para cada visitante. La interfaz está en español e inglés, y el asistente contesta en el idioma del cliente aunque los datos del negocio estén en otro. Tiene también un plan Pro con Stripe en modo de prueba, que solo se activa cuando llega el aviso firmado de Stripe.',
+				en: 'An AI front desk. The customer writes from a chat widget on the business’s website and the assistant replies right away using the business’s own facts (services, prices, opening hours, free slots and notes). If they want an appointment, it offers two or three free times and books the one the customer chooses. What it can’t check isn’t sent: a reply with a price or a time that doesn’t come from those facts, or a second booking in the same conversation, waits in the inbox for someone on the team. If the business prefers, it can review every reply before it goes out, with the note behind each fact and the steps the assistant took. Several businesses in one app, with teams and invitations, and a public demo that creates a sandbox salon for each visitor. The interface is in Spanish and English, and the assistant replies in the customer’s language even when the business’s data is in another. There is also a Pro plan with Stripe in test mode, which only turns on when Stripe’s signed notice arrives.',
 			},
 			flow: [
 				{ name: { es: 'Chat', en: 'Chat' }, text: { es: 'El cliente escribe desde la web.', en: 'The customer writes from the website.' } },
 				{ name: { es: 'Agente', en: 'Agent' }, text: { es: 'Consulta servicios, huecos y notas.', en: 'Checks services, slots and notes.' } },
 				{ name: { es: 'Comprobación', en: 'Checks' }, text: { es: 'Cada precio y cada cita, contrastados.', en: 'Every price and quote, verified.' } },
-				{ name: { es: 'Aprobación', en: 'Approval' }, text: { es: 'Una persona decide; entonces se envía.', en: 'A person decides; then it’s sent.' } },
+				{ name: { es: 'Envío', en: 'Sending' }, text: { es: 'Sale al momento; lo dudoso espera a una persona.', en: 'Goes out at once; anything doubtful waits for a person.' } },
 			],
 			decisions: [
 				{
-					title: { es: 'La IA propone, una persona aprueba', en: 'The AI proposes, a person approves' },
+					title: { es: 'Responde solo; los límites, en el código', en: 'It replies on its own; the limits live in code' },
 					text: {
-						es: 'Las herramientas del agente solo leen: buscar en las notas, consultar huecos y proponer una cita; los servicios ya van en sus instrucciones. Lo único que cambia algo es la aprobación. Lo peor que puede hacer un mensaje malicioso es un mal borrador que alguien rechaza.',
-						en: 'The agent’s tools only read: search the notes, check availability and propose a booking; the services come in its instructions. The only thing that changes anything is approval. The worst a malicious message can do is a bad draft someone rejects.',
+						es: 'Al principio una persona aprobaba cada respuesta. Al probarlo de punta a punta, quien preguntaba a las once de la noche esperaba hasta la mañana, que es justo lo que el negocio quería evitar. Ahora responde al momento, pero las herramientas siguen solo leyendo: envía y reserva el mismo paso que usaría una persona, que lo vuelve a comprobar todo. Lo que no sale de los datos espera a alguien del equipo, y cada negocio puede elegir revisarlo todo.',
+						en: 'At first a person approved every reply. Testing it end to end, someone asking at eleven at night waited until the morning, which is exactly what the business wanted to avoid. Now it replies right away, but the tools still only read: sending and booking go through the same step a person would use, which checks everything again. Anything that doesn’t come from the facts waits for someone on the team, and each business can choose to review everything.',
+					},
+				},
+				{
+					title: { es: 'Solo se reserva la hora que elige el cliente', en: 'Only the time the customer chooses gets booked' },
+					text: {
+						es: 'Antes, aprobar una propuesta reservaba aunque el cliente aún no hubiera dicho que sí. Ahora el asistente ofrece dos o tres horas y solo adjunta la cita cuando el cliente elige una: «¿se puede más tarde?» no es un sí. Lo comprueban evaluaciones de varios turnos.',
+						en: 'Before, approving a proposal booked it even if the customer hadn’t said yes yet. Now the assistant offers two or three times and only attaches the booking once the customer picks one: “anything later?” isn’t a yes. Multi-turn evals check it.',
 					},
 				},
 				{
 					title: { es: 'Citas solapadas imposibles', en: 'Overlapping bookings are impossible' },
 					text: {
-						es: 'Al aprobar, el hueco se vuelve a comprobar dentro de la misma transacción, y una restricción de exclusión de Postgres es la última defensa: dos citas de la misma persona a la vez no caben en la base de datos.',
-						en: 'On approval, the slot is checked again inside the same transaction, and a Postgres exclusion constraint is the last line of defence: two bookings for the same person at once don’t fit in the database.',
+						es: 'Al enviar, el hueco se vuelve a comprobar dentro de la misma transacción, y una restricción de exclusión de Postgres es la última defensa: dos citas de la misma persona a la vez no caben en la base de datos.',
+						en: 'On sending, the slot is checked again inside the same transaction, and a Postgres exclusion constraint is the last line of defence: two bookings for the same person at once don’t fit in the database.',
 					},
 				},
 				{
@@ -429,14 +437,18 @@ export const projects: Project[] = [
 				},
 			],
 			facts: [
-				{ value: '18', label: { es: 'decisiones documentadas', en: 'documented decisions' } },
-				{ value: '12', label: { es: 'escenarios para evaluar al agente', en: 'scenarios to evaluate the agent' } },
+				{ value: '19', label: { es: 'decisiones documentadas', en: 'documented decisions' } },
+				{ value: '18', label: { es: 'escenarios para evaluar al agente', en: 'scenarios to evaluate the agent' } },
 				{ value: '3', label: { es: 'herramientas, todas de solo lectura', en: 'tools, all read-only' } },
 			],
 			learned: [
 				{
-					es: 'Un agente se gana la confianza por lo que no puede hacer sin permiso.',
-					en: 'An agent earns trust through what it can’t do without permission.',
+					es: 'Un agente se gana la confianza por lo que no puede hacer, y esos límites tienen que estar en el código, no en el prompt.',
+					en: 'An agent earns trust through what it can’t do, and those limits have to live in code, not in the prompt.',
+				},
+				{
+					es: 'Que una persona apruebe cada mensaje parecía lo más seguro, pero dejaba el producto en un borrador. Hasta probarlo de punta a punta no vi que el valor estaba en contestar al momento.',
+					en: 'Having a person approve every message seemed safest, but it left the product as a draft. Only testing it end to end showed me the value was in replying right away.',
 				},
 			],
 		},
