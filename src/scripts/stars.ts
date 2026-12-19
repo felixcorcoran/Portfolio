@@ -63,9 +63,12 @@ if (canvas && ctx) {
         };
         const run = () => {
             cancelAnimationFrame(raf);
-            if (visible && !document.hidden) raf = requestAnimationFrame(loop);
+            if (visible && !document.hidden && !document.documentElement.classList.contains('case-open')) raf = requestAnimationFrame(loop);
         };
         new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(canvas);
         document.addEventListener('visibilitychange', run);
+        // Con un caso abierto encima no se ve: se para hasta cerrarlo
+        document.addEventListener('case:open', run);
+        document.addEventListener('case:close', run);
     }
 }

@@ -387,10 +387,10 @@ const frame = (now: number) => {
         it.t += dt * (0.4 + (it.k - 0.85) * 2.5 + 0.6);
         paint(it);
     }
-    raf = any ? requestAnimationFrame(frame) : 0;
+    raf = any && !document.documentElement.classList.contains('case-open') ? requestAnimationFrame(frame) : 0;
 };
 const kick = () => {
-    if (reduce || raf) return;
+    if (reduce || raf || document.documentElement.classList.contains('case-open')) return;
     last = performance.now();
     raf = requestAnimationFrame(frame);
 };
@@ -412,3 +412,6 @@ items.forEach((it) => {
 
 // Solo en desarrollo: para revisar fotogramas desde la consola
 if (import.meta.env.DEV) Object.assign(window, { __motifs: { items, paint } });
+
+// Con un caso abierto encima no se ven: se paran y vuelven al cerrarlo
+document.addEventListener('case:close', kick);
