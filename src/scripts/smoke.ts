@@ -2,12 +2,18 @@
  * Fondo de la portada: humo azul con grano, hecho con un shader (WebGL 1,
  * sin librerías). Va lento, se inclina un poco hacia el ratón y se para
  * cuando la portada no está en pantalla o la pestaña está oculta. Con
- * «reducir movimiento» se pinta una sola vez, quieto. Sin WebGL, no hay humo.
+ * «reducir movimiento» se pinta una sola vez, quieto. Sin WebGL (desactivado
+ * en el navegador, sin aceleración por hardware o si se pierde por el camino)
+ * queda un humo quieto hecho con CSS (.hero-smoke.is-fallback).
  */
 const canvas = document.querySelector<HTMLCanvasElement>('[data-smoke]');
 const gl = canvas?.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+const fallback = () => canvas?.classList.add('is-fallback');
 
+if (canvas && !gl) fallback();
 if (canvas && gl) {
+    // Si el navegador se queda sin la tarjeta gráfica, el lienzo se vacía
+    canvas.addEventListener('webglcontextlost', fallback);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const small = matchMedia('(max-width: 760px)').matches;
 
@@ -72,7 +78,8 @@ void main() {
     gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, frag));
     gl.linkProgram(prog);
 
-    if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) fallback();
+    else {
         gl.useProgram(prog);
         const buf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
