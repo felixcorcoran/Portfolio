@@ -185,7 +185,6 @@ const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4
                 if (sessionStorage.getItem('lang-pos')) document.documentElement.classList.add('lang-arriving');
             } catch {}
         </script>
-        <Analytics />
     </head>
     <body class="pf">
         <a class="skip" href="#proyectos">{t('nav.projects')}</a>
@@ -599,5 +598,10 @@ const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4
             import '../scripts/motifs';
             import '../scripts/contacto';
         </script>
+        <!-- Visitas (Vercel Web Analytics). Va al final del body y no en el head:
+         su etiqueta <vercel-analytics> no es válida en el head, el navegador
+         lo cerraba ahí y los estilos quedaban en el body, así que la página
+         se pintaba un instante sin estilos -->
+        <Analytics />
     </body>
 </html>
