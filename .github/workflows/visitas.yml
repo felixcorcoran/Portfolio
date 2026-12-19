@@ -1,0 +1,60 @@
+# Cada mañana guarda las visitas de ayer de todos los proyectos de Vercel en la
+# rama `visitas` (CSV por proyecto, ver scripts/visitas/archivar.mjs). El plan
+# Hobby solo enseña el último mes; así el histórico no se pierde. Si un día no
+# corre, el siguiente recupera lo que falte de los últimos 30 días.
+#
+# Necesita el secreto VERCEL_TOKEN (vercel.com/account/tokens, con acceso al
+# equipo de los proyectos) y, si los proyectos están en un equipo, la variable
+# VERCEL_TEAM_ID.
+name: Visitas
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visitas
+  cancel-in-progress: false
+
+jobs:
+  archivar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Traer la rama de datos
+        run: |
+          if git ls-remote --exit-code --heads origin visitas >/dev/null; then
+            git fetch --depth 1 origin visitas
+            git worktree add datos-visitas FETCH_HEAD
+          else
+            git worktree add --orphan -b visitas datos-visitas
+          fi
+          # La rama solo guarda datos: que Vercel no la despliegue.
+          printf '{\n  "git": { "deploymentEnabled": { "visitas": false } }\n}\n' > datos-visitas/vercel.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Bajar las visitas
+        run: node scripts/visitas/archivar.mjs datos-visitas
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+
+      - name: Guardar
+        if: always()
+        working-directory: datos-visitas
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Visitas hasta $(date -u -d yesterday +%F)"
+          git push origin HEAD:visitas

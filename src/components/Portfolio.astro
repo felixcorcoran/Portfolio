@@ -12,6 +12,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import { Image, getImage } from 'astro:assets';
+import Analytics from '@vercel/analytics/astro';
 import { useTranslations } from '../utils/i18n';
 import { persona, projects, experience, skills, cvOnly, learning, education, pick } from '../data/perfil';
 import { techIcon } from '../data/iconos';
@@ -184,6 +185,7 @@ const githubPath = 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4
                 if (sessionStorage.getItem('lang-pos')) document.documentElement.classList.add('lang-arriving');
             } catch {}
         </script>
+        <Analytics />
     </head>
     <body class="pf">
         <a class="skip" href="#proyectos">{t('nav.projects')}</a>
