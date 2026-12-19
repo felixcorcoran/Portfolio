@@ -443,12 +443,12 @@ export const projects: Project[] = [
 			],
 			learned: [
 				{
-					es: 'Un agente se gana la confianza por lo que no puede hacer, y esos límites tienen que estar en el código, no en el prompt.',
-					en: 'An agent earns trust through what it can’t do, and those limits have to live in code, not in the prompt.',
+					es: 'Un agente se gana la confianza por lo que no puede hacer: esos límites van en el código, no en el prompt.',
+					en: 'An agent earns trust through what it can’t do: those limits live in code, not in the prompt.',
 				},
 				{
-					es: 'Que una persona apruebe cada mensaje parecía lo más seguro, pero dejaba el producto en un borrador. Hasta probarlo de punta a punta no vi que el valor estaba en contestar al momento.',
-					en: 'Having a person approve every message seemed safest, but it left the product as a draft. Only testing it end to end showed me the value was in replying right away.',
+					es: 'Aprobar cada mensaje parecía lo seguro, pero el valor estaba en contestar al momento.',
+					en: 'Approving every message felt safe, but the value was in replying right away.',
 				},
 			],
 		},
@@ -632,8 +632,8 @@ export const projects: Project[] = [
 			],
 			learned: [
 				{
-					es: 'Los datos públicos rara vez vienen como dice su documentación: el fichero de 2018 de Hacienda no trae la tabla de provincias. Hay que medir antes de diseñar y fallar con un mensaje claro.',
-					en: 'Public data rarely arrives as documented: the Treasury’s 2018 file has no provinces table. Measure before designing, and fail with a clear message.',
+					es: 'Los datos públicos rara vez son como dice su documentación: hay que medir antes de diseñar.',
+					en: 'Public data rarely matches its documentation: measure before designing.',
 				},
 			],
 		},

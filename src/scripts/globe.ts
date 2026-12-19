@@ -249,7 +249,7 @@ export function createGlobe(canvas: HTMLCanvasElement) {
     };
     const run = () => {
         cancelAnimationFrame(raf);
-        if (visible && !document.hidden) raf = requestAnimationFrame(loop);
+        if (visible && !document.hidden && !document.documentElement.classList.contains('case-open')) raf = requestAnimationFrame(loop);
     };
     const io = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
@@ -257,6 +257,9 @@ export function createGlobe(canvas: HTMLCanvasElement) {
     });
     io.observe(canvas);
     document.addEventListener('visibilitychange', run);
+    // Con un caso abierto encima no se ve: se para hasta cerrarlo
+    document.addEventListener('case:open', run);
+    document.addEventListener('case:close', run);
     draw();
 
     return {
@@ -272,6 +275,8 @@ export function createGlobe(canvas: HTMLCanvasElement) {
             cancelAnimationFrame(raf);
             io.disconnect();
             document.removeEventListener('visibilitychange', run);
+            document.removeEventListener('case:open', run);
+            document.removeEventListener('case:close', run);
             canvas.removeEventListener('pointerdown', onDown);
             canvas.removeEventListener('pointermove', onMove);
             canvas.removeEventListener('pointerup', onUp);

@@ -200,6 +200,7 @@ function open(dialog: HTMLDialogElement, opts: { from?: HTMLElement | null; repl
 
     if (reduce) {
         opts.replace?.close();
+        root.classList.add('case-covered');
         return;
     }
     const panel = dialog.querySelector<HTMLElement>('[data-case-panel]')!;
@@ -209,7 +210,7 @@ function open(dialog: HTMLDialogElement, opts: { from?: HTMLElement | null; repl
     busy = true;
     const tl = gsap.timeline();
     s.tl = tl;
-    const ready = () => { busy = false; panel.style.clipPath = ''; };
+    const ready = () => { busy = false; panel.style.clipPath = ''; root.classList.add('case-covered'); };
 
     if (opts.replace) {
         // «Siguiente caso»: el nuevo sube desde abajo sobre el anterior
@@ -227,6 +228,8 @@ function open(dialog: HTMLDialogElement, opts: { from?: HTMLElement | null; repl
 function close(dialog: HTMLDialogElement) {
     if (!dialog.open || busy) return;
     if (reduce) { dialog.close(); return; }
+    // La página vuelve a pintarse antes de que la ventana se encoja hacia ella
+    root.classList.remove('case-covered');
     const panel = dialog.querySelector<HTMLElement>('[data-case-panel]')!;
     const content = dialog.querySelector<HTMLElement>('[data-case-content]')!;
     const scroll = dialog.querySelector<HTMLElement>('[data-case-scroll]')!;
@@ -250,7 +253,7 @@ dialogs.forEach((dialog) => {
     dialog.addEventListener('close', () => {
         unmount(dialog);
         if (!dialogs.some((d) => d.open)) {
-            root.classList.remove('case-open');
+            root.classList.remove('case-open', 'case-covered');
             document.dispatchEvent(new CustomEvent('case:close'));
             if (casePage) { history.replaceState(history.state, '', home + location.search); syncLang(''); }
             else if (location.hash === `#${dialog.id}`) history.replaceState(history.state, '', location.pathname + location.search);
