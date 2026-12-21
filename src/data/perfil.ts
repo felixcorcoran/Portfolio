@@ -646,7 +646,102 @@ export const projects: Project[] = [
 		},
 	},
 	{
+		name: { es: 'Lupa de contratos', en: 'Public contracts lens' },
+		url: 'https://lupa.felixcorcoran.es',
+		repo: 'https://github.com/felixcorcoran/lupa-contratos',
+		summary: {
+			es: 'Busca una empresa o un órgano y mira qué contratos públicos se han adjudicado y con cuántas ofertas.',
+			en: 'Search a company or public body and see which public contracts were awarded, and with how many bids.',
+		},
+		highlights: [
+			{
+				es: 'ETL en Python de los ZIP de Hacienda a Parquet, consultado con DuckDB-WASM sin servidor.',
+				en: 'Python ETL from Treasury ZIPs to Parquet, queried with DuckDB-WASM and no server.',
+			},
+		],
+		stack: ['Python', 'DuckDB', 'TypeScript', 'GitHub Actions'],
+		// Sacado de lupa-contratos/README.md
+		case: {
+			problem: {
+				es: 'Todos los contratos que adjudica el sector público en España se publican, pero en ficheros ATOM con formato CODICE dentro de ZIP mensuales, con cada expediente repetido una vez por cada cambio de estado y la misma empresa escrita de cinco maneras. Preguntar algo tan simple como «¿qué le ha adjudicado este ayuntamiento a esta empresa, y compitió alguien más?» exige procesar todo eso.',
+				en: 'Every contract the Spanish public sector awards is published, but as ATOM files in CODICE format inside monthly ZIPs, with each record repeated once per status change and the same company spelled five ways. Asking something as simple as “what has this council awarded to this company, and did anyone else bid?” means processing all of that.',
+			},
+			built: {
+				es: 'Una web pública para responder a esa pregunta. Buscas una empresa por nombre o CIF, un órgano o palabras del objeto del contrato, y ves cuánto se le ha adjudicado, quién se lo adjudica, con qué procedimiento y cuántas ofertas hubo y la baja sobre el presupuesto. Cada órgano muestra a quién adjudica y qué parte se lleva su primer proveedor, cada ficha dibuja la red de empresas y órganos con los que comparte mercado y tiene su canal RSS, y la portada señala dónde más se adjudica con una sola oferta. Una página de método explica qué incluye, qué no y cómo leer cada cifra. En español y en inglés.',
+				en: 'A public website to answer that question. You search a company by name or tax ID, a public body or words from the contract subject, and see how much was awarded, who awarded it, by which procedure and how many bids there were and the discount on the budget. Each public body shows who it awards to and what share its top supplier takes, each page draws the network of companies and bodies it shares a market with and has its own RSS feed, and the home page points to where single-bid awards are most common. A method page explains what is included, what isn’t and how to read each figure. In Spanish and English.',
+			},
+			flow: [
+				{ name: { es: 'Hacienda', en: 'Treasury' }, text: { es: 'Tres fuentes en ATOM/CODICE: Plataforma, autonómicas y menores.', en: 'Three ATOM/CODICE feeds: national, regional and minor contracts.' } },
+				{ name: 'GitHub Actions', text: { es: 'Cada noche baja lo nuevo y lo procesa.', en: 'Every night it fetches what’s new and processes it.' } },
+				{ name: 'Parquet', text: { es: 'Última versión de cada expediente, empresas por NIF.', en: 'Latest version of each record, companies by tax ID.' } },
+				{ name: 'DuckDB-WASM', text: { es: 'SQL en el navegador de quien busca.', en: 'SQL in the visitor’s browser.' } },
+			],
+			decisions: [
+				{
+					title: { es: 'Sin servidor ni base de datos', en: 'No server, no database' },
+					text: {
+						es: 'Los datos cambian una vez al día y son públicos. DuckDB compilado a WebAssembly consulta los Parquet en el navegador, desde una página estática. Como baja cada fichero entero, las adjudicaciones van en 128 cubos por empresa y 128 por órgano, y la búsqueda usa un índice de palabras que apunta a trozos de 100 filas: cada ficha o búsqueda baja solo lo suyo. Coste cero y nada que se caiga.',
+						en: 'The data changes once a day and is public. DuckDB compiled to WebAssembly queries the Parquet files in the browser, from a static page. Since it downloads each file whole, awards are split into 128 buckets by company and 128 by public body, and search uses a word index pointing to 100-row chunks: each page or search fetches only what it needs. Zero cost and nothing to go down.',
+					},
+				},
+				{
+					title: { es: 'Una empresa, muchos nombres', en: 'One company, many names' },
+					text: {
+						es: 'Se agrupa por NIF normalizado, no por nombre. Se muestra el nombre que más se repite y, si hay variantes, la ficha lo dice.',
+						en: 'Grouped by normalised tax ID, not by name. The most frequent name is shown and, if there are variants, the page says so.',
+					},
+				},
+				{
+					title: { es: 'Solo lo que dice el expediente', en: 'Only what the record says' },
+					text: {
+						es: 'Los importes son los que publica cada órgano: si hay un error de origen, se ve. Lo que falta queda vacío, los códigos se traducen con las listas oficiales y las fechas imposibles no entran en los gráficos.',
+						en: 'Amounts are as each body publishes them: a source error stays visible. Missing fields stay empty, codes are decoded with the official lists and impossible dates stay out of the charts.',
+					},
+				},
+				{
+					title: { es: 'Una señal, no una acusación', en: 'A signal, not an accusation' },
+					text: {
+						es: '«Una sola oferta» tiene motivos legítimos. La web lo dice donde aparece la cifra y lo explica en el método.',
+						en: '“Single bid” has legitimate reasons. The site says so wherever the figure appears and explains it in the method page.',
+					},
+				},
+				{
+					title: { es: 'Lo que escribes, nunca en el SQL', en: 'What you type never goes into the SQL' },
+					text: {
+						es: 'Cada búsqueda va como parámetro de una consulta preparada, y los enlaces que vienen de los datos solo se pintan si son https.',
+						en: 'Every search goes in as a parameter of a prepared statement, and links coming from the data are only rendered if they are https.',
+					},
+				},
+				{
+					title: { es: 'Un ZIP a medias no rompe nada', en: 'A half-downloaded ZIP breaks nothing' },
+					text: {
+						es: 'El ETL lee las cabeceras del ZIP en orden y el XML con iterparse, en memoria constante: procesa todo lo completo de una descarga cortada.',
+						en: 'The ETL reads the ZIP headers in order and the XML with iterparse, in constant memory: it processes everything complete in a cut-off download.',
+					},
+				},
+			],
+			facts: [
+				{ value: '0 €', label: { es: 'de servidor: GitHub Actions y el navegador', en: 'on servers: GitHub Actions and the browser' } },
+				{ value: '11', label: { es: 'nombres distintos para un solo NIF, en parte de un mes de datos', en: 'different names for a single tax ID, in part of one month of data' } },
+			],
+			learned: [
+				{
+					es: 'Sumar sin mirar cómo se publica engaña: en un acuerdo marco con varias empresas, cada una lleva el importe total. Con parte de un mes de datos, contar cada importe una vez por expediente y lote bajó el total de 20.070 a 12.524 millones.',
+					en: 'Summing without checking how data is published misleads: in a framework agreement with several companies, each one carries the full amount. On part of a month of data, counting each amount once per record and lot cut the total from 20,070 to 12,524 million.',
+				},
+			],
+		},
+		web: {
+			tag: { es: 'Datos abiertos', en: 'Open data' },
+			hover: { es: 'Busca una empresa', en: 'Search a company' },
+			action: 'explore',
+			mark: '⌕',
+			image: 'lupa',
+		},
+	},
+	{
 		name: { es: 'Diagnóstico web', en: 'Website check' },
+		cv: false,
 		url: 'https://diagnostico.felixcorcoran.es',
 		repo: 'https://github.com/felixcorcoran/diagnostico',
 		summary: {
@@ -961,7 +1056,7 @@ export const skills: { id: SkillGroup; label: Text; items: string[] }[] = [
 	{
 		id: 'ai',
 		label: { es: 'IA, datos y automatización', en: 'AI, data & automation' },
-		items: ['n8n', 'OpenAI API', 'Claude API', 'Gemini API', 'Power BI', 'Pentaho (ETL)', 'JSON', 'REST'],
+		items: ['n8n', 'OpenAI API', 'Claude API', 'Gemini API', 'DuckDB', 'Power BI', 'Pentaho (ETL)', 'JSON', 'REST'],
 	},
 	{ id: 'backend', label: { es: 'Backend', en: 'Backend' }, items: ['Java', 'Spring Boot', 'Kafka', 'Python', 'Django', 'FastAPI', 'Celery', 'Node.js', 'PHP', 'Laravel', 'PostgreSQL', 'Redis', 'MySQL'] },
 	{
